@@ -31,6 +31,10 @@ python -m http.server 5123 --directory demo
 - 形態：單機 + SQLite + 無帳號起步，但保留**存儲、模型、部署**三個接縫（換 Postgres + pgvector、換模型供應商、上線部署都只改一層）。
 - 版權：原文用公版毛本，可公開；**不抄**現代出版社的白話與注釋（白話由雙模型交叉生成 + 規則檢查 + 抽樣精校）。
 
+## 配置
+
+複製 `.env.example` 為 `.env`，填入對話模型與 embedding 的 key。真實值沿用 `D:\code\job\English-learning\.env`（同一個內部網關，key 與 URL 通用）：對話 `deepseek-v4.1-flash`、向量 `text-embedding-v3`（1024 維、批次上限 10）。`.env` 已被 `.gitignore` 忽略。
+
 ## 開發約定
 
 - 界面：Vue 3 + Vite + TypeScript（Composition API + `<script setup>`）、Tailwind CSS v4（CSS-first `@theme`）、樣式**全部出自** `apps/web/src/design/tokens.css`，不許硬編碼色值。
