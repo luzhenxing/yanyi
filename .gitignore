@@ -1,0 +1,25 @@
+# 依賴
+node_modules/
+.pnpm-store/
+
+# 環境與密鑰
+.env
+.env.local
+*.local
+
+# 運行時數據（數據庫與抓取的原文不入庫；seeds 與導出備份入庫）
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/source/
+data/exports/*.json
+
+# 臨時與歸檔
+.backup-*/
+*-changes-*.patch
+*.log
+.DS_Store
+Thumbs.db
+
+# 規劃過程的臨時記錄（brainstorm 會話與視覺稿）
+.superpowers/

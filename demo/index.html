@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#efe3cc">
+<meta name="description" content="三國演義知識庫演示原型：書架、原文（繁簡／白話／夾註）、人物、典故與名句、帶出處的問答。">
+<title>三國演義 · 知識庫（演示）</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site">
+  <a class="brand" href="#/shelf">
+    <span class="seal seal-lg">三</span>
+    <span class="brand-text">
+      <span class="brand-name">三國演義 · 知識庫</span>
+      <span class="brand-sub">演示原型 · 仿真數據</span>
+    </span>
+  </a>
+
+  <nav class="nav" id="nav">
+    <a href="#/shelf" data-view="shelf">書架</a>
+    <a href="#/text" data-view="text">原文</a>
+    <a href="#/persons" data-view="persons">人物</a>
+    <a href="#/allusions" data-view="allusions">典故</a>
+    <a href="#/ask" data-view="ask">問答</a>
+  </nav>
+
+  <div class="script-toggle" id="scriptToggle" title="繁體 / 簡體">
+    <button type="button" data-script="t" class="on">繁</button>
+    <button type="button" data-script="s">簡</button>
+  </div>
+</header>
+
+<div class="notice" id="notice"></div>
+
+<main id="view"></main>
+
+<footer class="site-foot">
+  <span>演示原型 · 原文與回目為節選示例（未校勘）· 問答為本地規則模擬，未接入大模型</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
