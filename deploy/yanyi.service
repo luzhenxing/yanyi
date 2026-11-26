@@ -1,0 +1,44 @@
+# yanyi（三國演義知識庫）systemd 單元
+#
+# 安裝：
+#   sudo useradd --system --home /srv/yanyi --shell /usr/sbin/nologin yanyi
+#   sudo rsync -a --delete ./ /srv/yanyi/          # 或 git clone
+#   cd /srv/yanyi && pnpm install --prod=false && pnpm build && pnpm import:build
+#   sudo cp deploy/yanyi.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now yanyi
+#   journalctl -u yanyi -f
+#
+# 前提：Node ≥ 22（本專案用 Node 的原生 TypeScript 型別剝離直接跑 .ts，沒有編譯步驟）。
+
+[Unit]
+Description=yanyi 三國演義知識庫
+Documentation=https://github.com/luzhenxing/yanyi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yanyi
+Group=yanyi
+WorkingDirectory=/srv/yanyi
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+# .env 由 --env-file-if-exists 讀（沒有 .env 也能啟動，只是模型呼叫會失敗）
+ExecStart=/usr/bin/node --env-file-if-exists=/srv/yanyi/.env packages/server/src/index.ts
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=yanyi
+
+# 基本加固：只允許寫 data/ 與 logs/
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/srv/yanyi/data /srv/yanyi/logs
+
+[Install]
+WantedBy=multi-user.target

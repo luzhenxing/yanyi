@@ -30,3 +30,5 @@ Thumbs.db
 
 # 規劃過程的臨時記錄（brainstorm 會話與視覺稿）
 .superpowers/
+logs/
+data/backups/

@@ -31,7 +31,7 @@ const title = computed(() => `${display(props.source.label)}（相關度 ${props
   <RouterLink
     v-if="to !== null"
     :to="to"
-    class="press inline-flex items-center gap-1 rounded-sm border border-seal-200 bg-seal-100 px-2 py-0.5 text-sm text-seal-700 transition-colors dur-fast hover:border-seal-600 max-md:min-h-9"
+    class="press inline-flex items-center gap-1 rounded-sm border border-seal-200 bg-seal-100 px-2 py-0.5 text-sm text-seal-700 transition-colors dur-fast hover:border-seal-600 max-lg:min-h-11"
     :title="title"
   >
     {{ display(KIND_LABEL[source.kind]) }} · {{ display(source.label) }}

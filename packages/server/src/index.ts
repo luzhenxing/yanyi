@@ -8,6 +8,7 @@
  */
 import path from 'node:path';
 import process from 'node:process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { readChatConfig, readEmbedConfig } from '@yanyi/core';
@@ -46,10 +47,14 @@ const embed = (() => {
 
 const stats = store.stats();
 
+/** 前端建置產物：存在就由本服務一起提供（pnpm build && pnpm start 即完成部署）。 */
+const staticRoot = process.env['YANYI_STATIC'] ?? path.join(repoRoot, 'apps', 'web', 'dist');
+
 const server = buildServer({
   store,
   logger: { level: process.env['LOG_LEVEL'] ?? 'info' },
   corsOrigin,
+  staticRoot,
   trustProxy: true,
 });
 
@@ -58,6 +63,7 @@ console.log(
     '[yanyi] 服務啟動',
     `  DB       ${dbPath}（schema v${stats.schemaVersion}，${stats.chunks} 塊，向量擴展 ${stats.vecEnabled ? '已載入' : '未載入（只用 FTS）'}）`,
     `  模型     chat=${chat?.model ?? '(未配置)'} embed=${embed?.model ?? '(未配置)'}`,
+    `  前端     ${existsSync(staticRoot) ? staticRoot : `${staticRoot}（不存在，只提供 API）`}`,
     `  監聽     http://${host}:${port}`,
   ].join('\n'),
 );

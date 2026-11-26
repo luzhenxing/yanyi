@@ -61,7 +61,7 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-checked="item.value === modelValue ? 'true' : 'false'"
       :aria-label="item.ariaLabel"
       :tabindex="index === selectedIndex ? 0 : -1"
-      class="press min-h-8 min-w-9 rounded-xs px-3 py-1 text-sm transition-colors dur-fast"
+      class="press min-h-8 min-w-9 rounded-xs px-3 py-1 text-sm transition-colors dur-fast max-lg:min-h-11 max-lg:min-w-11"
       :class="
         item.value === modelValue ? 'bg-paper-50 text-seal-600 shadow-e1' : 'text-ink-700 hover:text-seal-600'
       "

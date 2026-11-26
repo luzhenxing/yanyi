@@ -1,104 +1,110 @@
 /**
  * 全站基礎層（設計系統 §6）：reset 邊角、紙底紙紋、字體、焦點、滾動條、還原偏好。
  * 這裡是唯一允許寫裸色值的地方（連同 tokens.css 與 components.css）。
+ *
+ * 必須整份包在 `@layer base` 裡：Tailwind v4 的 utilities 在更後面的 layer，
+ * 未分層的裸規則會**反過來蓋掉工具類**（踩過一次：`button{color:inherit}`
+ * 蓋掉主按鈕的 `text-paper-50`，白字變墨色、在朱紅底上幾乎看不見）。
  */
-html {
-  color-scheme: light;
-  -webkit-text-size-adjust: 100%;
-}
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
 
-[data-theme='dark'] {
-  color-scheme: dark;
-}
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
 
-/* 字體：v1 先走系統字回退鏈（自託管 woff2 子集留待 M6 性能批次）；
+  /* 字體：v1 先走系統字回退鏈（自託管 woff2 子集留待 M6 性能批次）；
    回退鏈已按設計系統 §4.1 配置，缺失時不影響佈局高度。 */
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background-color: var(--color-paper-300);
-  color: var(--color-ink-900);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  /* 紙紋：兩層極淡漸層 + 一層橫紋，深色模式自動減弱 */
-  background-image:
-    radial-gradient(1200px 600px at 15% -10%, var(--paper-grain-1), transparent 60%),
-    repeating-linear-gradient(0deg, var(--paper-grain-2) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, var(--paper-grain-3) 0 1px, transparent 1px 6px);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-paper-300);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    /* 紙紋：兩層極淡漸層 + 一層橫紋，深色模式自動減弱 */
+    background-image:
+      radial-gradient(1200px 600px at 15% -10%, var(--paper-grain-1), transparent 60%),
+      repeating-linear-gradient(0deg, var(--paper-grain-2) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, var(--paper-grain-3) 0 1px, transparent 1px 6px);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
 
-/* 可見焦點：一律朱紅環，不用瀏覽器默認 */
-:focus-visible {
-  outline: 2px solid var(--color-seal-600);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
-}
+  /* 可見焦點：一律朱紅環，不用瀏覽器默認 */
+  :focus-visible {
+    outline: 2px solid var(--color-seal-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
 
-::selection {
-  background-color: var(--color-seal-200);
-}
+  ::selection {
+    background-color: var(--color-seal-200);
+  }
 
-/* 空調滾動條，紙色 */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line-300) transparent;
-}
+  /* 空調滾動條，紙色 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-300) transparent;
+  }
 
-*::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-*::-webkit-scrollbar-thumb {
-  background-color: var(--color-line-300);
-  border-radius: var(--radius-sm);
-}
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-300);
+    border-radius: var(--radius-sm);
+  }
 
-*::-webkit-scrollbar-track {
-  background-color: transparent;
-}
+  *::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 1000;
-}
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 1000;
+  }
 
-.skip-link:focus {
-  left: 0.75rem;
-  top: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background-color: var(--color-paper-50);
-  border: 1px solid var(--color-line-500);
-  border-radius: var(--radius-sm);
-}
+  .skip-link:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--color-paper-50);
+    border: 1px solid var(--color-line-500);
+    border-radius: var(--radius-sm);
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

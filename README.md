@@ -2,7 +2,7 @@
 
 《三國演義》知識庫 —— 帶出處的問答 + 原文閱讀 + 人物典故索引。
 
-**當前狀態：M5 評估已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；30 題驗收集五項指標全部達標（檢索 100% / 出處 100% / 庫外拒答 100% / 回答質量 100% / 引用檢查 100%，見 `docs/eval-log.md`）。各里程碑驗收見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`、`docs/m5-verification.md`；打磨（M6：性能、四斷點、無障礙、視覺走查、部署）尚未開始；白話生成管線（設計 §6.2）尚未實作，目前 120 回只有原文，白話開關因此沒有內容可顯示。
+**當前狀態：M6 打磨已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；30 題驗收集五項指標全部達標（檢索 100% / 出處 100% / 庫外拒答 100% / 回答質量 100% / 引用檢查 100%，見 `docs/eval-log.md`）。M6 做了性能（首屏 JS 553 KB → 67 KB gzip）、四斷點響應式（20 組走查 0 橫向滾動）、鍵盤與播報無障礙、視覺走查（抓到 2 個真缺陷）、部署（`pnpm build && pnpm start` 單進程同時提供 API 與前端 + `pnpm backup` 線上備份），見 `docs/m6-verification.md`。**尚未做**：白話生成管線（設計 §6.2）——目前 120 回只有原文，白話開關因此沒有內容可顯示（已約定排在 M7）。各里程碑驗收見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`、`docs/m5-verification.md`、`docs/m6-verification.md`。
 
 ## 現在有什麼
 
@@ -17,8 +17,10 @@
 | `tools/db-stats.ts`                                                    | 資料庫規模／一致性檢查，`--check` 直接跑 M1 驗收。                                                                                                                                                                                                                                                                            |
 | `tools/lint-design.mjs`                                                | 設計系統自動檢查（硬編碼樣式、任意值檔位、對比度 → `docs/a11y-contrast.md`）。                                                                                                                                                                                                                                                |
 | `tools/eval/run.ts`                                                    | 驗收集執行器：`--validate` 只校驗、`--ids`／`--only`／`--min-score`／`--show-answers` 支援複查與閾值標定，報告追加到 `docs/eval-log.md`。                                                                                                                                                                                     |
+| `tools/backup-db.ts`                                                   | 資料庫線上備份（`pnpm backup`）：better-sqlite3 串流備份 + `integrity_check` + 保留最近 N 份。                                                                                                                                                                                                                                |
+| `deploy/`                                                              | 部署設定：`yanyi.service`（systemd）與 `ecosystem.config.cjs`（PM2，fork 單實例）。                                                                                                                                                                                                                                           |
 | `tests/eval/qa-set.json`                                               | 30 題驗收集（庫內 20 + 庫外 10），設計 §9.1。                                                                                                                                                                                                                                                                                 |
-| `tests/`                                                               | 197 個測試 / 27 個 suite（core、storage、import、server、eval 五層）。                                                                                                                                                                                                                                                        |
+| `tests/`                                                               | 204 個測試 / 28 個 suite（core、storage、import、server、eval 五層）。                                                                                                                                                                                                                                                        |
 | `docs/data-notes.md`                                                   | 資料底座說明：來源、規模、清洗規則、檢索閾值實測、已知限制、復現步驟。                                                                                                                                                                                                                                                        |
 | `docs/m2-verification.md`                                              | M2 驗收記錄：實測數據、7 個只有真跑才會發現的 bug、5 處刻意偏離、未驗證清單。                                                                                                                                                                                                                                                 |
 | `docs/m3-verification.md`                                              | M3 驗收記錄：閱讀接口實測、原文頁走查（含 sticky 疊層與定位兩個真機 bug）、繁簡 0 漏轉、未驗證清單。                                                                                                                                                                                                                          |
@@ -46,6 +48,7 @@ pnpm start              # 只起 API 服務
 pnpm test               # 197 個測試
 pnpm eval               # 30 題驗收評估（約 70 秒，報告追加到 docs/eval-log.md）
 pnpm lint:design        # 設計系統自動檢查
+pnpm backup             # 線上備份資料庫（保留最近 7 份，--keep N 可改）
 ```
 
 前端開發時 `/api` 由 Vite 代理到 `127.0.0.1:8787`（可用 `YANYI_API` 改），所以不需要開 CORS。前端埠被佔用時 Vite 會自動換埠（例如 5174），以終端機印出的網址為準。
@@ -73,6 +76,22 @@ python -m http.server 5123 --directory demo
 複製 `.env.example` 為 `.env`，填入對話模型與 embedding 的 key。真實值沿用 `D:\code\job\English-learning\.env`（同一個內部網關，key 與 URL 通用）：對話 `deepseek-v4.1-flash`、向量 `text-embedding-v3`（1024 維、批次上限 10）。`.env` 已被 `.gitignore` 忽略。
 
 對話模型預設帶 `reasoning_effort: 'none'` 送出（即關閉思考）：這個供應商的推理模型會把 `max_tokens` 全花在思考上導致正文為空。想對照品質可設 `CHAT_REASONING_EFFORT=medium`，同時把 `CHAT_MAX_TOKENS` 調大。
+
+## 部署
+
+單進程同時提供 API 與前端：`pnpm build` 產出 `apps/web/dist`，`pnpm start` 起的 Fastify 會在 `/api/*` 之外把 `index.html` 交給前端（SPA 回退），`assets/*` 帶一年 immutable 快取。
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build              # 前端生產建置（dist 會被打包進靜態服務）
+pnpm start              # 監聽 127.0.0.1:8787；HOST/PORT 可覆蓋
+```
+
+- 靜態目錄預設 `apps/web/dist`，可用 `YANYI_STATIC` 指定；設為空字串則只提供 API。
+- 資料庫路徑由 `YANYI_DB` 指定（預設 `data/yanyi.db`，線上建議放在 `/srv/yanyi/data`）。
+- 常駐方式：systemd 用 `deploy/yanyi.service`（`ProtectSystem=full`、只允許寫 `data/` 與 `logs/`）；PM2 用 `deploy/ecosystem.config.cjs`——**必須 fork 單實例**，SQLite 單檔寫鎖不允許叢集多進程寫同一份庫。
+- 備份：`pnpm backup`（`--out` 改目錄、`--keep N` 改保留份數、`--list` 只看清單）會做線上備份並跑 `PRAGMA integrity_check`；建議搭配 cron 每日一次。
+- 反向代理（Nginx/Caddy）請把 `Host` 與 `X-Forwarded-Proto/For` 轉發進來（服務已 `trustProxy`），並注意 `/api/ask` 是 SSE：要關閉回應緩衝（`proxy_buffering off`）。
 
 ## 開發約定
 

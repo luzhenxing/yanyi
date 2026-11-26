@@ -153,7 +153,10 @@ onMounted(async () => {
           <p v-else class="mt-2 text-sm text-ink-500">這一回的原文還沒載入，可先看目錄。</p>
           <div class="mt-4 flex flex-wrap gap-2">
             <Button variant="primary" size="sm" @click="readChapter">繼續閱讀</Button>
-            <RouterLink to="/text" class="text-sm text-seal-600 hover:text-seal-700 self-center">
+            <RouterLink
+              to="/text"
+              class="inline-flex items-center self-center text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
+            >
               看目錄
             </RouterLink>
           </div>
@@ -175,7 +178,10 @@ onMounted(async () => {
             <p v-else class="text-sm text-ink-500">名句庫還沒有資料（跑 pnpm import:seeds）。</p>
           </div>
         </div>
-        <RouterLink to="/allusions" class="mt-auto pt-3 text-sm text-seal-600 hover:text-seal-700">
+        <RouterLink
+          to="/allusions"
+          class="mt-auto inline-flex items-center pt-3 text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
+        >
           看典故與名句
         </RouterLink>
       </PaperCard>
@@ -199,7 +205,7 @@ onMounted(async () => {
           <li v-for="person in topPersons" :key="person.id">
             <RouterLink
               :to="`/persons/${person.id}`"
-              class="inline-flex items-baseline gap-1 rounded-sm border border-line-300 bg-paper-100 px-2.5 py-1 text-sm text-ink-900 hover:bg-paper-200"
+              class="inline-flex items-center gap-1 rounded-sm border border-line-300 bg-paper-100 px-2.5 py-1 text-sm text-ink-900 hover:bg-paper-200 max-lg:min-h-11"
             >
               <ScriptText :text="person.name" />
               <span v-if="person.zi" class="text-xs text-ink-500">字<ScriptText :text="person.zi" /></span>
@@ -228,7 +234,10 @@ onMounted(async () => {
         </p>
         <ul v-else class="flex flex-col gap-3">
           <li v-for="item in topAllusions" :key="item.id" class="flex flex-col gap-1">
-            <RouterLink :to="`/allusions/${item.id}`" class="text-base text-ink-900 hover:text-seal-600">
+            <RouterLink
+              :to="`/allusions/${item.id}`"
+              class="inline-flex items-center text-base text-ink-900 hover:text-seal-600 max-lg:min-h-11"
+            >
               <ScriptText :text="item.name" />
             </RouterLink>
             <p class="line-clamp-2 text-sm text-ink-700"><ScriptText :text="item.meaning" /></p>

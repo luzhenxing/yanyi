@@ -38,7 +38,7 @@ const text = computed(
       </p>
       <button
         type="button"
-        class="press ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-500 transition-colors dur-fast hover:bg-paper-200"
+        class="press ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-ink-500 transition-colors dur-fast hover:bg-paper-200 max-lg:h-11 max-lg:w-11"
         aria-label="關閉收錄範圍提示"
         @click="dismiss"
       >

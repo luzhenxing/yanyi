@@ -128,7 +128,10 @@ watch(allusionId, sync);
           >
             <header class="flex flex-wrap items-baseline gap-2">
               <h2 class="font-serif text-lg text-ink-900">
-                <RouterLink :to="`/allusions/${item.id}`" class="hover:text-seal-600">
+                <RouterLink
+                  :to="`/allusions/${item.id}`"
+                  class="inline-flex items-center hover:text-seal-600 max-lg:min-h-11"
+                >
                   <ScriptText :text="item.name" />
                 </RouterLink>
               </h2>
@@ -141,7 +144,10 @@ watch(allusionId, sync);
             </blockquote>
             <p class="text-sm text-ink-700"><ScriptText :text="item.meaning" /></p>
             <p v-if="item.passageId" class="text-xs text-ink-500">
-              <RouterLink :to="passageLink(item.passageId)" class="text-seal-600 hover:text-seal-700">
+              <RouterLink
+                :to="passageLink(item.passageId)"
+                class="inline-flex items-center text-seal-600 hover:text-seal-700 max-lg:min-h-11"
+              >
                 跳到原文 ↗
               </RouterLink>
             </p>
@@ -170,7 +176,7 @@ watch(allusionId, sync);
                 <RouterLink
                   v-if="quote.passageId"
                   :to="passageLink(quote.passageId)"
-                  class="text-sm text-seal-600 hover:text-seal-700"
+                  class="inline-flex items-center text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
                 >
                   跳到原文 ↗
                 </RouterLink>
@@ -219,7 +225,7 @@ watch(allusionId, sync);
             <RouterLink
               v-if="detail.passageId"
               :to="passageLink(detail.passageId)"
-              class="text-sm text-seal-600 hover:text-seal-700"
+              class="inline-flex items-center text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
             >
               跳到原文 ↗
             </RouterLink>

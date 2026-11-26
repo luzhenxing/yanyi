@@ -18,7 +18,7 @@ function toggle(): void {
     role="switch"
     :aria-checked="modelValue ? 'true' : 'false'"
     :disabled="disabled"
-    class="press inline-flex items-center gap-2 rounded-sm px-1.5 py-1 text-sm transition-colors dur-fast hover:bg-paper-200 disabled:cursor-not-allowed disabled:opacity-50"
+    class="press inline-flex items-center gap-2 rounded-sm px-1.5 py-1 text-sm transition-colors dur-fast hover:bg-paper-200 disabled:cursor-not-allowed disabled:opacity-50 max-lg:min-h-11"
     @click="toggle"
   >
     <span

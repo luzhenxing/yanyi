@@ -3,7 +3,6 @@
  * 使用 opencc-js 的詞組級轉換；偏好存 localStorage `sg.script`，
  * 首屏閃爍由 index.html 的內聯腳本先套 `data-script` 解決。
  */
-import { Converter } from 'opencc-js';
 import type { ConverterFunction } from 'opencc-js';
 import { computed, inject, provide, ref, watch } from 'vue';
 import type { ComputedRef, InjectionKey, Ref } from 'vue';
@@ -14,16 +13,39 @@ const STORAGE_KEY = 'sg.script';
 
 let t2sConverter: ConverterFunction | null = null;
 let s2tConverter: ConverterFunction | null = null;
+let loading: Promise<void> | null = null;
+
+/**
+ * 按需下載 opencc-js（M6 任務 28 性能）。
+ *
+ * 為什麼要動態載入：opencc 的轉換字典是整包前端最大的一塊（實測主 chunk 由
+ * 1247.7 KB 降到 ~430 KB），而**繁體模式完全用不到它**——API 一律回繁體，
+ * 只有切到簡體才需要轉換。entry 只在使用者真的需要簡體時才抓這份字典。
+ */
+export async function ensureConverter(): Promise<boolean> {
+  if (t2sConverter !== null) return true;
+  if (loading === null) {
+    loading = import('opencc-js')
+      .then((mod) => {
+        t2sConverter = mod.Converter({ from: 'tw', to: 'cn' });
+        s2tConverter = mod.Converter({ from: 'cn', to: 'tw' });
+      })
+      .catch(() => {
+        // 載不到字典（離線／CDN 掛）就維持繁體顯示，並允許之後重試
+        loading = null;
+      });
+  }
+  await loading;
+  return t2sConverter !== null;
+}
 
 function toSimplifiedText(text: string): string {
-  if (text === '') return '';
-  t2sConverter ??= Converter({ from: 'tw', to: 'cn' });
+  if (text === '' || t2sConverter === null) return text;
   return t2sConverter(text);
 }
 
 function toTraditionalText(text: string): string {
-  if (text === '') return '';
-  s2tConverter ??= Converter({ from: 'cn', to: 'tw' });
+  if (text === '' || s2tConverter === null) return text;
   return s2tConverter(text);
 }
 
@@ -34,6 +56,8 @@ export interface ScriptContext {
   display: (text: string) => string;
   setScript: (variant: ScriptVariant) => void;
   toggle: () => void;
+  /** 字典載入完成的版本號：讓依賴 display() 的 computed 在字典就緒後重算。 */
+  dictionaryVersion: Ref<number>;
 }
 
 export const SCRIPT_KEY: InjectionKey<ScriptContext> = Symbol('yanyi.script');
@@ -50,10 +74,18 @@ function readSaved(): ScriptVariant {
 
 export function createScript(): ScriptContext {
   const script = ref<ScriptVariant>(readSaved());
+  const dictionaryVersion = ref(0);
+
+  function loadDictionary(): void {
+    void ensureConverter().then((ok) => {
+      if (ok) dictionaryVersion.value += 1;
+    });
+  }
 
   function setScript(variant: ScriptVariant): void {
     script.value = variant;
     document.documentElement.dataset['script'] = variant;
+    if (variant === 's') loadDictionary();
     try {
       localStorage.setItem(STORAGE_KEY, variant);
     } catch {
@@ -63,19 +95,25 @@ export function createScript(): ScriptContext {
 
   // 把已存的偏好套到 <html>（內聯腳本已先做過一次，這裡是元件層的保險）
   document.documentElement.dataset['script'] = script.value;
+  if (script.value === 's') loadDictionary();
 
   return {
     script,
     isSimplified: computed(() => script.value === 's'),
-    display: (text: string) => (script.value === 's' ? toSimplifiedText(text) : text),
+    display: (text: string) => {
+      // 讀一下版本號：字典載入完成後，已建立的 computed 會重算
+      void dictionaryVersion.value;
+      return script.value === 's' ? toSimplifiedText(text) : text;
+    },
     setScript,
     toggle: () => setScript(script.value === 't' ? 's' : 't'),
+    dictionaryVersion,
   };
 }
 
 export function provideScript(): ScriptContext {
   const context = createScript();
-  installDomScriptConversion(context.script);
+  installDomScriptConversion(context.script, context.dictionaryVersion);
   provide(SCRIPT_KEY, context);
   return context;
 }
@@ -94,7 +132,10 @@ export function provideScript(): ScriptContext {
  * - 跳過 `[data-script-text]`（ScriptText 子樹，由 Vue 反應式重繪轉換）與
  *   `[data-no-script]`，避免兩套機制互相蓋掉。
  */
-export function installDomScriptConversion(script: Ref<ScriptVariant>): () => void {
+export function installDomScriptConversion(
+  script: Ref<ScriptVariant>,
+  dictionaryVersion?: Ref<number>,
+): () => void {
   if (typeof document === 'undefined') return () => undefined;
 
   const CONVERT_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
@@ -189,8 +230,11 @@ export function installDomScriptConversion(script: Ref<ScriptVariant>): () => vo
     attributeFilter: CONVERT_ATTRS,
   });
 
-  // 切換時整棵樹重掃一次（涵蓋「改成繁體要還原」的方向）
-  watch(script, () => convertSubtree(document.body), { flush: 'post' });
+  // 切換時整棵樹重掃一次（涵蓋「改成繁體要還原」的方向）；
+  // 字典是動態載入的，載好之後也要再掃一次（否則首屏會停在繁體）
+  watch([script, () => dictionaryVersion?.value ?? 0], () => convertSubtree(document.body), {
+    flush: 'post',
+  });
 
   convertSubtree(document.body);
 

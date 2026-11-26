@@ -14,7 +14,7 @@ const emit = defineEmits<{ click: [] }>();
 
 const classes = computed(() => {
   const base =
-    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm transition-colors dur-fast max-md:min-h-9';
+    'inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm transition-colors dur-fast max-lg:min-h-11';
   if (props.selected === true) {
     return `${base} bg-seal-100 border border-seal-200 text-seal-700`;
   }

@@ -49,6 +49,14 @@ export default tseslint.config(
     },
   },
   {
+    // CommonJS 檔案（deploy/ecosystem.config.cjs）：module 與 require 是 CJS 的全域
+    files: ['**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { module: 'writable', require: 'readonly', exports: 'writable' },
+    },
+  },
+  {
     rules: {
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'no-console': 'off',

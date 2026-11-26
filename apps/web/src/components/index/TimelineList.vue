@@ -31,7 +31,7 @@ const hiddenCount = computed(() => Math.max(props.items.length - visible.value.l
         <RouterLink
           v-if="item.chapterNo !== null"
           :to="`/text/${item.chapterNo}`"
-          class="text-xs text-seal-600 hover:text-seal-700"
+          class="inline-flex items-center self-start text-xs text-seal-600 hover:text-seal-700 max-lg:min-h-11"
         >
           第{{ chineseNumber(item.chapterNo) }}回 ↗
         </RouterLink>

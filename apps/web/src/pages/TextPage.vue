@@ -208,7 +208,7 @@ watch(
             <li v-for="result in searchResults" :key="result.chunkId">
               <button
                 type="button"
-                class="w-full rounded-xs px-2 py-1.5 text-left transition-colors dur-fast hover:bg-paper-200"
+                class="w-full rounded-xs px-2 py-1.5 text-left transition-colors dur-fast hover:bg-paper-200 max-lg:min-h-11"
                 @click="jumpTo(result)"
               >
                 <span class="font-kai text-sm text-seal-600">{{ display(result.label) }}</span>

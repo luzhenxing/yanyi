@@ -17,6 +17,9 @@
  */
 import Fastify from 'fastify';
 import type { FastifyError, FastifyInstance } from 'fastify';
+import fastifyStatic from '@fastify/static';
+import { existsSync } from 'node:fs';
+import { extname } from 'node:path';
 
 import type { AnswerOptions, AnswerSource, ChatOptions, ChatRunner, CoverageCounts } from '@yanyi/core';
 import { answerStream, chatOnce, passageSeq, readChatConfig, toAnswerSource } from '@yanyi/core';
@@ -36,6 +39,11 @@ export interface BuildServerOptions {
   answer?: Partial<AnswerOptions>;
   /** 拒答文案要顯示的收錄範圍計數 */
   coverage?: CoverageCounts;
+  /**
+   * 前端建置產物目錄（apps/web/dist）。有值且目錄存在時，由同一個服務提供靜態檔與
+   * SPA 回退（非 /api 且無副檔名的路徑一律回 index.html），正式部署只需一個進程。
+   */
+  staticRoot?: string | null;
   now?: () => number;
   trustProxy?: boolean;
 }
@@ -432,7 +440,30 @@ export function buildServer(options: BuildServerOptions): FastifyInstance {
     });
   });
 
+  const staticRoot = options.staticRoot ?? null;
+  const serveStatic = staticRoot !== null && existsSync(staticRoot);
+  if (serveStatic && staticRoot !== null) {
+    app.register(fastifyStatic, {
+      root: staticRoot,
+      index: ['index.html'],
+      cacheControl: true,
+      maxAge: '1h',
+      // 帶 hash 的建置產物可長快取；index.html 保持 1h 以免更新後拿到舊殼。
+      setHeaders(reply, filePath) {
+        if (filePath.includes('assets')) {
+          reply.header('cache-control', 'public, max-age=31536000, immutable');
+        }
+      },
+    });
+  }
+
   app.setNotFoundHandler((request, reply) => {
+    const url = request.url.split('?')[0] ?? '';
+    const isApi = url === '/api' || url.startsWith('/api/');
+    // SPA 回退：非 /api 且看起來不是檔案（無副檔名）的路徑交給前端路由。
+    if (serveStatic && request.method === 'GET' && !isApi && extname(url) === '') {
+      return reply.sendFile('index.html');
+    }
     return reply.code(404).send({
       error: { code: 'not_found', message: `找不到路徑：${request.method} ${request.url}` },
     });

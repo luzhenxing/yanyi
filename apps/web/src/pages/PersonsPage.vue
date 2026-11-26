@@ -190,7 +190,7 @@ watch(personId, sync);
               <RouterLink
                 v-if="relation.personRef"
                 :to="`/persons/${relation.personRef}`"
-                class="inline-flex items-center gap-1 rounded-sm border border-line-300 bg-paper-100 px-2.5 py-1 text-sm text-ink-900 hover:bg-paper-200"
+                class="inline-flex items-center gap-1 rounded-sm border border-line-300 bg-paper-100 px-2.5 py-1 text-sm text-ink-900 hover:bg-paper-200 max-lg:min-h-11"
               >
                 <ScriptText :text="relation.name" />
                 <span class="text-xs text-ink-500"><ScriptText :text="relation.type" /></span>
