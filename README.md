@@ -2,7 +2,7 @@
 
 《三國演義》知識庫 —— 帶出處的問答 + 原文閱讀 + 人物典故索引。
 
-**當前狀態：M4 索引已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；M1 數據底座、M2 問答、M3 原文閱讀見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`。評估與打磨（M5–M6）尚未開始；白話生成管線（設計 §6.2）尚未實作，目前 120 回只有原文，白話開關因此沒有內容可顯示。
+**當前狀態：M5 評估已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；30 題驗收集五項指標全部達標（檢索 100% / 出處 100% / 庫外拒答 100% / 回答質量 100% / 引用檢查 100%，見 `docs/eval-log.md`）。各里程碑驗收見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`、`docs/m5-verification.md`；打磨（M6：性能、四斷點、無障礙、視覺走查、部署）尚未開始；白話生成管線（設計 §6.2）尚未實作，目前 120 回只有原文，白話開關因此沒有內容可顯示。
 
 ## 現在有什麼
 
@@ -16,11 +16,14 @@
 | `data/seeds/`                                                          | 索引的唯一編輯入口：`persons.yaml`（30 人）、`allusions.yaml`（30 則）、`quotes.yaml`（12 句）、`timeline.yaml`（24 條）。改完跑 `pnpm import:seeds`。                                                                                                                                                                        |
 | `tools/db-stats.ts`                                                    | 資料庫規模／一致性檢查，`--check` 直接跑 M1 驗收。                                                                                                                                                                                                                                                                            |
 | `tools/lint-design.mjs`                                                | 設計系統自動檢查（硬編碼樣式、任意值檔位、對比度 → `docs/a11y-contrast.md`）。                                                                                                                                                                                                                                                |
-| `tests/`                                                               | 189 個測試 / 24 個 suite（core、storage、import、server 四層）。                                                                                                                                                                                                                                                              |
+| `tools/eval/run.ts`                                                    | 驗收集執行器：`--validate` 只校驗、`--ids`／`--only`／`--min-score`／`--show-answers` 支援複查與閾值標定，報告追加到 `docs/eval-log.md`。                                                                                                                                                                                     |
+| `tests/eval/qa-set.json`                                               | 30 題驗收集（庫內 20 + 庫外 10），設計 §9.1。                                                                                                                                                                                                                                                                                 |
+| `tests/`                                                               | 197 個測試 / 27 個 suite（core、storage、import、server、eval 五層）。                                                                                                                                                                                                                                                        |
 | `docs/data-notes.md`                                                   | 資料底座說明：來源、規模、清洗規則、檢索閾值實測、已知限制、復現步驟。                                                                                                                                                                                                                                                        |
 | `docs/m2-verification.md`                                              | M2 驗收記錄：實測數據、7 個只有真跑才會發現的 bug、5 處刻意偏離、未驗證清單。                                                                                                                                                                                                                                                 |
 | `docs/m3-verification.md`                                              | M3 驗收記錄：閱讀接口實測、原文頁走查（含 sticky 疊層與定位兩個真機 bug）、繁簡 0 漏轉、未驗證清單。                                                                                                                                                                                                                          |
 | `docs/m4-verification.md`                                              | M4 驗收記錄：seeds 逐字校驗（27 項不合格 → 0）、索引塊檢索效果、索引接口實測、真機走查、4 個真機問題與未驗證清單。                                                                                                                                                                                                            |
+| `docs/m5-verification.md`、`docs/eval-log.md`                          | M5 驗收記錄：五項指標結果、閾值標定（0.02 / 0.014925 / 0.005 對照）、三處判準修正與已知風險。                                                                                                                                                                                                                                 |
 | `docs/m1-contracts.md`                                                 | M1 模組間接口契約（凍結）。                                                                                                                                                                                                                                                                                                   |
 | `docs/screenshots/m2/`、`docs/screenshots/m3/`、`docs/screenshots/m4/` | 真機截圖（回答、拒答、簡體、深色、375px；原文頁與書架；人物、典故、年表）。                                                                                                                                                                                                                                                   |
 | `demo/`                                                                | 純靜態交互原型（零依賴、無構建）：只作視覺與交互參考，不複用代碼。                                                                                                                                                                                                                                                            |
@@ -40,7 +43,8 @@ pnpm db:stats --check   # 看規模並跑 M1 驗收
 pnpm dev                # 同時起 API（8787）與前端（5173），打開 http://localhost:5173
 pnpm build              # 前端生產建置
 pnpm start              # 只起 API 服務
-pnpm test               # 189 個測試
+pnpm test               # 197 個測試
+pnpm eval               # 30 題驗收評估（約 70 秒，報告追加到 docs/eval-log.md）
 pnpm lint:design        # 設計系統自動檢查
 ```
 

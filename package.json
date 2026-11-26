@@ -25,7 +25,8 @@
     "import:build": "node --env-file-if-exists=.env tools/import/build.ts",
     "import:seeds": "node --env-file-if-exists=.env tools/import/seeds.ts",
     "import:export": "node --env-file-if-exists=.env tools/import/export.ts",
-    "db:stats": "node --env-file-if-exists=.env tools/db-stats.ts"
+    "db:stats": "node --env-file-if-exists=.env tools/db-stats.ts",
+    "eval": "node --env-file-if-exists=.env tools/eval/run.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

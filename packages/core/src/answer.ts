@@ -291,23 +291,25 @@ export function extractQuotes(answer: string): string[] {
 }
 
 /** 拒答語句必須出現在開頭這麼多字之內，否則只是回答中段的順口一提。 */
-const DECLINE_PREFIX_CHARS = 40;
-/** 拒答是短句；超過這個長度就是真的在回答，不該貼拒答標題。 */
-const DECLINE_MAX_CHARS = 200;
+const DECLINE_PREFIX_CHARS = 60;
 
 /**
- * 這段回答看起來「就是拒答」嗎？（四個條件同時成立才算）
+ * 這段回答看起來「就是拒答」嗎？
  *
- * 全部用「像不像拒答」的形狀判斷，而不是只找關鍵字：實測模型會在完整回答的中段
- * 順口寫到「資料裡沒找到…」，只比對關鍵字會把好答案誤標成拒答。
+ * 判準（M5 驗收集實測後收斂，見 docs/eval-log.md）：
+ * ① 文字含 `NO_DATA_PHRASE`；② 那句話出現在**開頭**（超過就是回答中段的順口一提）；
+ * ③ 沒有逐字引文（有引文代表真的給了原文依據）。
+ *
+ * 三個條件都是「形狀」而非關鍵字：實測模型會在完整回答的中段順口寫一句「資料裡沒找到…」，
+ * 只比對關鍵字會把好答案誤標成拒答；反過來，庫外題模型常先說「資料裡沒找到 X」
+ * 再用「資料只提到 Y（第N回）」補上下文——那仍是要判拒答，所以不再要求「沒有回號」。
  */
 export function looksLikeDecline(text: string, citation: CitationCheck): boolean {
   const trimmed = text.trim();
   if (!trimmed.includes(NO_DATA_PHRASE)) return false;
-  if (citation.chapterRefs.length > 0) return false;
+  if (trimmed.indexOf(NO_DATA_PHRASE) > DECLINE_PREFIX_CHARS) return false;
   if (citation.quotes.length > 0) return false;
-  if (trimmed.length > DECLINE_MAX_CHARS) return false;
-  return trimmed.indexOf(NO_DATA_PHRASE) <= DECLINE_PREFIX_CHARS;
+  return true;
 }
 
 /** 引用檢查（設計 §7.4 的規則檢查）。 */

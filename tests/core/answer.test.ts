@@ -348,29 +348,31 @@ describe('answer：answerStream', () => {
     assert.equal(store.logged[0]?.['mode'], 'answered');
   });
 
-  it('looksLikeDecline：四個條件同時成立才算拒答', () => {
+  it('looksLikeDecline：開頭說沒找到、又沒有逐字引文 → 判拒答', () => {
     const empty: CitationCheck = { ok: true, chapterRefs: [], badChapterRefs: [], quotes: [], badQuotes: [] };
-    // ① 標準拒答（短、開頭就是那句話、沒有引用）
+    // ① 標準拒答（開頭就是那句話、沒有引用）
     assert.equal(looksLikeDecline(`${NO_DATA_PHRASE}。目前收錄：《三國演義》全 120 回原文。`, empty), true);
-    // ② 有回號 → 不是拒答
+    // ② M5 驗收集實測：先說沒找到，再用「資料只提到…（第N回）」補上下文 → 仍算拒答
     assert.equal(
-      looksLikeDecline(`${NO_DATA_PHRASE}，但第95回有寫。`, { ...empty, chapterRefs: [95] }),
-      false,
-    );
-    // ③ 有引文 → 不是拒答
-    assert.equal(
-      looksLikeDecline(`${NO_DATA_PHRASE}，但原文說「焚香操琴」。`, {
+      looksLikeDecline(`${NO_DATA_PHRASE}木牛流馬的機械原理。資料只記載造木牛之法（第102回）。`, {
         ...empty,
-        quotes: ['焚香操琴'],
+        chapterRefs: [102],
+      }),
+      true,
+    );
+    // ③ 有逐字引文 → 真的給了原文依據（「空城計」那題的形狀）→ 不算拒答
+    assert.equal(
+      looksLikeDecline(`${NO_DATA_PHRASE}「空城計」這個詞，但第95回寫著「笑容可掬」。`, {
+        ...empty,
+        chapterRefs: [95],
+        quotes: ['笑容可掬'],
         ok: false,
       }),
       false,
     );
     // ④ 那句話出現在太後面 → 只是回答中段的順口一提
-    assert.equal(looksLikeDecline(`${'他義重如山。'.repeat(8)}${NO_DATA_PHRASE}更多細節。`, empty), false);
-    // ⑤ 太長 → 是真的在回答
-    assert.equal(looksLikeDecline(`${NO_DATA_PHRASE}${'字'.repeat(260)}`, empty), false);
-    // ⑥ 根本沒那句話
+    assert.equal(looksLikeDecline(`${'他義重如山。'.repeat(14)}${NO_DATA_PHRASE}更多細節。`, empty), false);
+    // ⑤ 根本沒那句話
     assert.equal(looksLikeDecline('關羽重義輕利（第26回）。', empty), false);
   });
 
