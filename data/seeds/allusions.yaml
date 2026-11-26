@@ -1,0 +1,259 @@
+# yanyi 典故種子（M4 任務 21）
+#
+# 欄位說明
+#   id            主鍵，格式 a-<拼音>；發佈後不要改
+#   name          典故名（書中通行的說法）
+#   name_s        不寫，入庫時由 opencc 產生
+#   chapter_from / chapter_to   出處回號範圍（用於定位與人讀）
+#   text          原文引文（必須真的能在該回原文裡找到，入庫時會逐條校驗）
+#   meaning       一句釋義（人工審定欄位；目前為 AI 初稿）
+#   match         定位用的短句（可省略）；入庫時用它在本回原文裡找出對應段落
+#                 存進 allusions.passage_id，找不到會報錯並列出最接近的段落
+#
+# reviewed 由頂層開關控制；未人工逐條核對前保持 false。
+#
+# 註：本檔所有 text 都取自資料庫裡的原文（毛本 120 回），逐字校驗通過；
+#     若日後換原文底本，這些引文要重新對一次。
+version: 1
+reviewed: false
+
+allusions:
+  - id: "a-taoyuan"
+    name: "桃園結義"
+    chapter_from: 1
+    chapter_to: 1
+    text: "念劉備、關羽、張飛，雖然異姓，既結為兄弟，則同心協力，救困扶危；"
+    match: "雖然異姓，既結為兄弟"
+    meaning: "劉備、關羽、張飛在桃園祭告天地結為異姓兄弟，成為全書「義」的起點。"
+
+  - id: "a-nubian"
+    name: "怒鞭督郵"
+    chapter_from: 2
+    chapter_to: 2
+    text: "玄德忙去觀之，見綁縛者乃督郵也。"
+    match: "乃督郵也"
+    meaning: "張飛見督郵勒索劉備，怒而鞭打，顯其剛烈性情，也逼得劉備棄官出走。"
+
+  - id: "a-wenjiu"
+    name: "溫酒斬華雄"
+    chapter_from: 5
+    chapter_to: 5
+    text: "雲長提華雄之頭，擲於地上，其酒當溫。"
+    match: "其酒當溫"
+    meaning: "關羽請戰華雄時曹操為其斟酒，關羽提頭歸來酒尚溫，形容取勝之速。"
+
+  - id: "a-sanying"
+    name: "三英戰呂布"
+    chapter_from: 5
+    chapter_to: 5
+    text: "三匹馬丁字兒廝殺。"
+    match: "丁字兒廝殺"
+    meaning: "劉備、關羽、張飛三人合力迎戰呂布，寫呂布之勇與劉關張之合。"
+
+  - id: "a-lianhuan"
+    name: "連環計"
+    chapter_from: 8
+    chapter_to: 9
+    text: "允潛步窺之，乃府中歌伎貂蟬也。"
+    match: "歌伎貂蟬"
+    meaning: "王允先許貂蟬於呂布、再獻於董卓，使二人反目，最終借呂布之手誅董卓。"
+
+  - id: "a-yuanmen"
+    name: "轅門射戟"
+    chapter_from: 16
+    chapter_to: 16
+    text: "弓開如秋月行天，箭去似流星落地。"
+    match: "流星落地"
+    meaning: "呂布在轅門外射中畫戟小枝，以神箭逼退紀靈與劉備兩軍，替雙方解圍。"
+
+  - id: "a-gedai"
+    name: "割髮代首"
+    chapter_from: 17
+    chapter_to: 17
+    text: "操曰：「吾自制法，吾自犯之，何以服眾？"
+    match: "吾自制法，吾自犯之"
+    meaning: "曹操馬踏麥田違了自己定的軍法，以割髮代首示眾，寫其馭下權術。"
+
+  - id: "a-qingmei"
+    name: "青梅煮酒論英雄"
+    chapter_from: 21
+    chapter_to: 21
+    text: "今天下英雄，惟使君與操耳。"
+    match: "惟使君與操耳"
+    meaning: "曹操與劉備對飲時直指天下英雄只有二人，劉備聞言借雷聲掩飾心驚。"
+
+  - id: "a-wangmei"
+    name: "望梅止渴"
+    chapter_from: 21
+    chapter_to: 21
+    text: "前面有梅林。"
+    match: "前面有梅林"
+    meaning: "曹操行軍途中虛指前方梅林，士卒聽後口生唾液暫解口渴；本書此回只寫到「以鞭虛指曰：『前面有梅林』」。"
+
+  - id: "a-baimapo"
+    name: "白馬坡斬顏良"
+    chapter_from: 25
+    chapter_to: 25
+    text: "顏良措手不及，被雲長手起一刀，刺於馬下。"
+    match: "手起一刀，刺於馬下"
+    meaning: "關羽暫居曹操麾下時陣斬袁紹大將顏良，回報曹操厚待之恩。"
+
+  - id: "a-wuguan"
+    name: "過五關斬六將"
+    chapter_from: 27
+    chapter_to: 27
+    text: "馬騎赤兔行千里，刀偃青龍出五關。"
+    match: "刀偃青龍出五關"
+    meaning: "關羽得知劉備下落後掛印封金，沿途闖五關、斬六將，千里尋兄。"
+
+  - id: "a-guandu"
+    name: "官渡之戰"
+    chapter_from: 30
+    chapter_to: 30
+    text: "所殺八萬餘人，血流盈溝，溺水死者不計其數。"
+    match: "溺水死者不計其數"
+    meaning: "曹操以少勝多擊破袁紹，奠定統一北方之基。"
+
+  - id: "a-xushu"
+    name: "徐庶走馬薦諸葛"
+    chapter_from: 36
+    chapter_to: 36
+    text: "庶曰：「此人乃瑯琊陽都人，複姓諸葛，名亮，字孔明。"
+    match: "複姓諸葛，名亮"
+    meaning: "徐庶因母被曹操所執而離去，臨行向劉備舉薦諸葛亮，並囑其親往求見。"
+
+  - id: "a-sangu"
+    name: "三顧茅廬"
+    chapter_from: 37
+    chapter_to: 38
+    text: "玄德曰：「漢左將軍宜城亭侯領豫州牧皇叔劉備特來拜見先生。"
+    match: "特來拜見先生"
+    meaning: "劉備三次親赴隆中拜訪諸葛亮，前兩次不遇，第三次得見並定下大計。"
+
+  - id: "a-longzhong"
+    name: "隆中對"
+    chapter_from: 38
+    chapter_to: 38
+    text: "今操已擁百萬之眾，挾天子以令諸侯，此誠不可與爭鋒。"
+    match: "此誠不可與爭鋒"
+    meaning: "諸葛亮為劉備定下先取荊益、聯孫抗曹、待時而動的立國方略。"
+
+  - id: "a-shezhan"
+    name: "舌戰群儒"
+    chapter_from: 43
+    chapter_to: 43
+    text: "眾人見孔明對答如流，盡皆失色。"
+    match: "對答如流，盡皆失色"
+    meaning: "諸葛亮出使東吳，當面駁倒張昭等一眾文臣，促成孫劉聯盟。"
+
+  - id: "a-jianggan"
+    name: "蔣幹盜書"
+    chapter_from: 45
+    chapter_to: 45
+    text: "遂將書暗藏於衣內。"
+    match: "暗藏於衣內"
+    meaning: "周瑜假造書信讓蔣幹盜走，使曹操誤殺水軍都督蔡瑁、張允。"
+
+  - id: "a-caochuan"
+    name: "草船借箭"
+    chapter_from: 46
+    chapter_to: 46
+    text: "船上皆用青布為幔，各束草千餘個，分布兩邊。"
+    match: "各束草千餘個"
+    meaning: "諸葛亮以大霧中草船受箭之策，三日內湊足十萬枝箭。"
+
+  - id: "a-dongfeng"
+    name: "借東風"
+    chapter_from: 49
+    chapter_to: 49
+    text: "萬事俱備，只欠東風。"
+    match: "只欠東風"
+    meaning: "周瑜定下火攻之計卻苦無風向，諸葛亮登壇作法借來東南風，火攻得以成形。"
+
+  - id: "a-chibi"
+    name: "火燒赤壁"
+    chapter_from: 49
+    chapter_to: 50
+    text: "三江面上，火逐風飛，一派通紅，漫天徹地。"
+    match: "火逐風飛"
+    meaning: "孫劉聯軍以火攻大破曹操水軍，奠定三分天下之勢。"
+
+  - id: "a-sanqi"
+    name: "三氣周瑜"
+    chapter_from: 51
+    chapter_to: 57
+    text: "瑜馬上大叫一聲，箭鎗復裂，墬於馬下。"
+    match: "箭鎗復裂"
+    meaning: "諸葛亮數度以計挫周瑜取荊州之意，周瑜氣恨交加，金瘡迸裂而死。"
+
+  - id: "a-dandao"
+    name: "單刀赴會"
+    chapter_from: 66
+    chapter_to: 66
+    text: "雲長右手提刀，左手挽住魯肅手，佯推醉曰：「公今請吾赴宴，莫提起荊州之事。"
+    match: "挽住魯肅手"
+    meaning: "關羽只帶少量隨從赴東吳之宴，談判荊州歸屬時全身而退。"
+
+  - id: "a-shuiyan"
+    name: "水淹七軍"
+    chapter_from: 74
+    chapter_to: 74
+    text: "四面八方，大水驟至；"
+    match: "大水驟至"
+    meaning: "關羽乘秋雨決水淹沒于禁所率七軍，擒于禁、斬龐德，威震華夏。"
+
+  - id: "a-guagu"
+    name: "刮骨療毒"
+    chapter_from: 75
+    chapter_to: 75
+    text: "公飲酒食肉，談笑弈棋，全無痛苦之色。"
+    match: "談笑弈棋"
+    meaning: "關羽中箭後請華佗刮骨去毒，手術時仍與人對弈飲酒，神色自若。"
+
+  - id: "a-baiyi"
+    name: "白衣渡江"
+    chapter_from: 75
+    chapter_to: 75
+    text: "選會水者扮作商人，皆穿白衣，在船上搖櫓"
+    match: "皆穿白衣"
+    meaning: "呂蒙令士兵扮作商人偷渡長江，偷襲荊州，斷了關羽後路。"
+
+  - id: "a-maicheng"
+    name: "敗走麥城"
+    chapter_from: 77
+    chapter_to: 77
+    text: "且說關公在麥城，計點馬步軍兵，止剩三百餘人；"
+    match: "關公在麥城"
+    meaning: "荊州失守後關羽退守麥城，糧盡援絕，突圍時被潘璋部將馬忠擒獲。"
+
+  - id: "a-qibu"
+    name: "七步成詩"
+    chapter_from: 79
+    chapter_to: 79
+    text: "煮豆燃豆萁，豆在釜中泣。"
+    match: "煮豆燃豆萁"
+    meaning: "曹丕命曹植七步內成詩，曹植以煮豆為喻，諷兄弟相逼。"
+
+  - id: "a-lianying"
+    name: "火燒連營"
+    chapter_from: 84
+    chapter_to: 84
+    text: "先主遙望遍野火光不絕，死屍重疊，塞江而下。"
+    match: "死屍重疊，塞江而下"
+    meaning: "陸遜堅守不戰待蜀軍疲敝，一把火燒盡連營七百里，劉備大敗退守白帝城。"
+
+  - id: "a-kongcheng"
+    name: "空城計"
+    chapter_from: 95
+    chapter_to: 95
+    text: "果見孔明坐於城樓之上，笑容可掬，焚香操琴。"
+    match: "笑容可掬"
+    meaning: "司馬懿大軍壓境時，諸葛亮大開城門、登樓撫琴，以疑兵之計退敵。"
+
+  - id: "a-masu"
+    name: "揮淚斬馬謖"
+    chapter_from: 96
+    chapter_to: 96
+    text: "孔明揮淚曰：「吾與汝義同兄弟，汝之子即吾之子也，不必多囑。」"
+    match: "吾與汝義同兄弟"
+    meaning: "馬謖違令失守街亭，諸葛亮依軍法斬之，既正軍紀又自貶三等。"

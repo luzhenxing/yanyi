@@ -28,6 +28,12 @@ export function passageSeq(passageId: string): number {
   return matched === null ? 0 : Number.parseInt(matched[1] ?? '0', 10);
 }
 
+/** 把 `c001-p003` 的回號取出來（段 id 的編碼規則見 docs/data-notes.md）。 */
+export function chapterFromPassageId(passageId: string): number {
+  const matched = /^c(\d{1,4})-p\d{1,4}$/.exec(passageId);
+  return matched === null ? 0 : Number.parseInt(matched[1] ?? '0', 10);
+}
+
 /**
  * 回目去掉開頭的「第N回」：入庫的 title 是「第一回\u3000宴桃園豪傑三結義\u3000斬黃巾英雄首立功」，
  * 而目錄與天頭另外會顯示「第 N 回」，不去掉就會出現「第一回\u3000第一回…」。

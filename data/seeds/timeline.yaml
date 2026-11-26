@@ -1,0 +1,83 @@
+# yanyi 年表種子（M4 任務 21）
+#
+# 欄位說明
+#   year       公元年（字串；不確定年份寫「約XXX」）
+#   event      事件
+#   chapter    對應回號（可省略；有值時前端可跳原文）
+# 這是依《三國演義》敘事整理的時間軸，年份取史事通行紀年，非書中原文數字。
+version: 1
+reviewed: false
+
+timeline:
+  - year: "184"
+    event: "黃巾起義；劉備、關羽、張飛桃園結義，起兵討黃巾。"
+    chapter: 1
+  - year: "189"
+    event: "董卓帶兵入洛陽，廢少帝、立獻帝，專斷朝政。"
+    chapter: 3
+  - year: "190"
+    event: "十八路諸侯會盟討董卓，劉關張戰呂布於虎牢關。"
+    chapter: 5
+  - year: "192"
+    event: "王允設連環計，呂布誅殺董卓。"
+    chapter: 9
+  - year: "194"
+    event: "曹操為父報仇東征徐州，呂布襲取兗州。"
+    chapter: 11
+  - year: "196"
+    event: "曹操迎漢獻帝遷都許昌，開始挾天子以令諸侯。"
+    chapter: 14
+  - year: "198"
+    event: "曹操水淹下邳，呂布白門樓被擒殺。"
+    chapter: 19
+  - year: "200"
+    event: "官渡之戰，曹操以少勝多大破袁紹。"
+    chapter: 30
+  - year: "207"
+    event: "劉備三顧茅廬，諸葛亮出山，定隆中對之策。"
+    chapter: 37
+  - year: "208"
+    event: "赤壁之戰，孫劉聯軍火攻大破曹操。"
+    chapter: 50
+  - year: "209"
+    event: "劉備取荊南四郡，娶孫權之妹。"
+    chapter: 52
+  - year: "211"
+    event: "馬超起兵報父仇，潼關大戰曹操。"
+    chapter: 58
+  - year: "214"
+    event: "劉備入成都，取益州；龐統已死於落鳳坡。"
+    chapter: 65
+  - year: "215"
+    event: "張遼逍遙津大破孫權；曹操取漢中。"
+    chapter: 67
+  - year: "219"
+    event: "關羽水淹七軍威震華夏，旋因荊州失守敗走麥城被殺。"
+    chapter: 77
+  - year: "220"
+    event: "曹操病逝；曹丕逼漢獻帝禪讓，建立魏國。"
+    chapter: 80
+  - year: "221"
+    event: "劉備於成都稱帝，建立蜀漢。"
+    chapter: 80
+  - year: "222"
+    event: "夷陵之戰，陸遜火燒連營，劉備大敗。"
+    chapter: 84
+  - year: "223"
+    event: "劉備白帝城託孤，病逝；劉禪繼位。"
+    chapter: 85
+  - year: "225"
+    event: "諸葛亮南征，七擒孟獲，平定南中。"
+    chapter: 90
+  - year: "228"
+    event: "諸葛亮出祁山，馬謖失街亭；空城計退司馬懿。"
+    chapter: 95
+  - year: "234"
+    event: "諸葛亮病逝五丈原，蜀軍退兵。"
+    chapter: 104
+  - year: "263"
+    event: "魏軍伐蜀，鄧艾偷渡陰平，劉禪出降，蜀漢亡。"
+    chapter: 118
+  - year: "280"
+    event: "晉滅吳，三國歸晉，天下重歸一統。"
+    chapter: 120

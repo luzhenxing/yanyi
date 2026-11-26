@@ -114,6 +114,93 @@ export interface MetaCounts {
   asks: number;
 }
 
+// ===== M4 索引（人物／關係／出場段落／典故／名句／年表） =====
+// 設計 §5 DDL；這些表由 data/seeds/*.yaml 透過 replaceIndexData() 整批重建。
+
+export interface PersonRow {
+  id: string; // 'p-guanyu'
+  name: string; // 繁體
+  nameS: string; // 簡體（入庫時由 opencc 產生）
+  zi: string | null;
+  alias: string | null; // 別稱，逗號分隔（給檢索塊與抽取用）
+  camp: string | null; // '蜀' | '魏' | '吳' | '其他'
+  firstChapter: number | null; // 由 person_passages 命中的最小回號推算
+  lastChapter: number | null;
+  summary: string;
+  deeds: string[];
+  reviewed: 0 | 1;
+}
+
+export interface RelationRow {
+  personId: string;
+  name: string;
+  personRef: string | null; // 對方也在 persons 表時存其 id
+  type: string;
+}
+
+export interface PersonPassageRef {
+  passageId: string; // 段落 id（c001-p003）；欄位名刻意不叫 id，避免與人物 id 混淆
+  chapterNo: number;
+  seq: number;
+  excerpt: string;
+}
+
+export interface PersonDetail {
+  person: PersonRow;
+  relations: RelationRow[];
+  passages: PersonPassageRef[];
+}
+
+export interface AllusionRow {
+  id: string; // 'a-taoyuan'
+  name: string;
+  nameS: string;
+  chapterFrom: number | null;
+  chapterTo: number | null;
+  passageId: string | null; // 出處段落（入庫時由 match 定位）
+  text: string; // 原文引文
+  meaning: string;
+  reviewed: 0 | 1;
+}
+
+export interface QuoteRow {
+  id: number;
+  text: string;
+  fromLabel: string; // '第一回'
+  passageId: string | null;
+  meaning: string | null;
+  reviewed: 0 | 1;
+}
+
+export interface TimelineRow {
+  id: number;
+  year: string; // 公元年字串，可用 '約XXX'
+  event: string;
+  chapterNo: number | null;
+}
+
+export interface PersonPassagePair {
+  personId: string;
+  passageId: string;
+}
+
+/** seeds 重建整份索引時一次寫入的內容（replaceIndexData 的入參）。 */
+export interface IndexData {
+  persons: PersonRow[];
+  relations: RelationRow[];
+  personPassages: PersonPassagePair[];
+  allusions: AllusionRow[];
+  quotes: Omit<QuoteRow, 'id'>[];
+  timeline: Omit<TimelineRow, 'id'>[];
+}
+
+export interface PassageLocator {
+  id: string;
+  chapterNo: number;
+  seq: number;
+  text: string;
+}
+
 /**
  * 契約 §2.2 的 Store 介面。
  * 放在 types.ts 是為了讓 `@yanyi/storage/types` 也能匯出（tools/import/build.ts 這樣 import），
@@ -165,4 +252,15 @@ export interface Store {
   /** 產品元信息計數（/api/meta） */
   metaCounts(): MetaCounts;
   logAsk(row: AskLogRow): void;
+
+  // M4 索引（seeds → 六張表；讀取供人物/典故/名句/年表頁）
+  replaceIndexData(data: IndexData): void;
+  listPersons(): PersonRow[];
+  getPersonDetail(id: string): PersonDetail | null;
+  listAllusions(): AllusionRow[];
+  getAllusion(id: string): AllusionRow | null;
+  listQuotes(): QuoteRow[];
+  listTimeline(): TimelineRow[];
+  /** 依回號範圍 + 段落文字片段定位段落（seeds 校驗用） */
+  findPassageByText(chapterFrom: number, chapterTo: number, needle: string): PassageLocator | null;
 }

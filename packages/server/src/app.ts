@@ -275,6 +275,45 @@ export function buildServer(options: BuildServerOptions): FastifyInstance {
     };
   });
 
+  // ---- M4 索引接口（設計 §7.5：/api/persons、/api/allusions、/api/quotes、/api/timeline） ----
+  app.get('/api/persons', async () => {
+    const persons = store.listPersons();
+    return { count: persons.length, persons };
+  });
+
+  app.get('/api/persons/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const detail = store.getPersonDetail(id);
+    if (detail === null) {
+      return reply.code(404).send({ error: { code: 'not_found', message: `找不到人物：${id}` } });
+    }
+    return detail;
+  });
+
+  app.get('/api/allusions', async () => {
+    const allusions = store.listAllusions();
+    return { count: allusions.length, allusions };
+  });
+
+  app.get('/api/allusions/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const allusion = store.getAllusion(id);
+    if (allusion === null) {
+      return reply.code(404).send({ error: { code: 'not_found', message: `找不到典故：${id}` } });
+    }
+    return { allusion };
+  });
+
+  app.get('/api/quotes', async () => {
+    const quotes = store.listQuotes();
+    return { count: quotes.length, quotes };
+  });
+
+  app.get('/api/timeline', async () => {
+    const timeline = store.listTimeline();
+    return { count: timeline.length, timeline };
+  });
+
   app.get('/api/search', async (request, reply) => {
     const query = (request.query ?? {}) as { q?: string; scope?: string; limit?: string; chapter?: string };
     const text = (query.q ?? '').trim();

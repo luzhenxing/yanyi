@@ -23,6 +23,7 @@
     "lint:design": "node tools/lint-design.mjs",
     "import:source": "node --env-file-if-exists=.env tools/import/source.ts",
     "import:build": "node --env-file-if-exists=.env tools/import/build.ts",
+    "import:seeds": "node --env-file-if-exists=.env tools/import/seeds.ts",
     "import:export": "node --env-file-if-exists=.env tools/import/export.ts",
     "db:stats": "node --env-file-if-exists=.env tools/db-stats.ts"
   },

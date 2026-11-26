@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@yanyi/core": "workspace:*",
-    "@yanyi/storage": "workspace:*"
+    "@yanyi/storage": "workspace:*",
+    "yaml": "^2.9.1"
   }
 }

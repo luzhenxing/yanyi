@@ -208,6 +208,99 @@ export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return getJson<HealthResponse>('/api/health', signal);
 }
 
+/* ---------- M4：人物 / 典故 / 名句 / 年表 ---------- */
+
+export interface PersonItem {
+  id: string;
+  name: string;
+  nameS: string;
+  zi: string | null;
+  alias: string | null;
+  camp: string | null;
+  firstChapter: number | null;
+  lastChapter: number | null;
+  summary: string;
+  deeds: string[];
+  reviewed: number;
+}
+
+export interface RelationItem {
+  personId: string;
+  name: string;
+  personRef: string | null;
+  type: string;
+}
+
+export interface PersonPassageRef {
+  passageId: string;
+  chapterNo: number;
+  seq: number;
+  excerpt: string;
+}
+
+export interface PersonDetail {
+  person: PersonItem;
+  relations: RelationItem[];
+  passages: PersonPassageRef[];
+}
+
+export interface AllusionItem {
+  id: string;
+  name: string;
+  nameS: string;
+  chapterFrom: number | null;
+  chapterTo: number | null;
+  passageId: string | null;
+  text: string;
+  meaning: string;
+  reviewed: number;
+}
+
+export interface QuoteItem {
+  id: number;
+  text: string;
+  fromLabel: string;
+  passageId: string | null;
+  meaning: string | null;
+  reviewed: number;
+}
+
+export interface TimelineItem {
+  id: number;
+  year: string;
+  event: string;
+  chapterNo: number | null;
+}
+
+export async function fetchPersons(signal?: AbortSignal): Promise<PersonItem[]> {
+  const body = await getJson<{ persons: PersonItem[] }>('/api/persons', signal);
+  return body.persons;
+}
+
+export function fetchPerson(id: string, signal?: AbortSignal): Promise<PersonDetail> {
+  return getJson<PersonDetail>(`/api/persons/${encodeURIComponent(id)}`, signal);
+}
+
+export async function fetchAllusions(signal?: AbortSignal): Promise<AllusionItem[]> {
+  const body = await getJson<{ allusions: AllusionItem[] }>('/api/allusions', signal);
+  return body.allusions;
+}
+
+export async function fetchAllusion(id: string, signal?: AbortSignal): Promise<AllusionItem> {
+  const body = await getJson<{ allusion: AllusionItem }>(`/api/allusions/${encodeURIComponent(id)}`, signal);
+  return body.allusion;
+}
+
+export async function fetchQuotes(signal?: AbortSignal): Promise<QuoteItem[]> {
+  const body = await getJson<{ quotes: QuoteItem[] }>('/api/quotes', signal);
+  return body.quotes;
+}
+
+export async function fetchTimeline(signal?: AbortSignal): Promise<TimelineItem[]> {
+  const body = await getJson<{ timeline: TimelineItem[] }>('/api/timeline', signal);
+  return body.timeline;
+}
+
 interface RawEvent {
   type?: unknown;
   sources?: unknown;

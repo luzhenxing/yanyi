@@ -1,0 +1,354 @@
+# yanyi 人物種子（M4 任務 21）——結構化數據的編輯入口
+#
+# 使用方式：改這裡 → 跑 `pnpm import:seeds`（或 `pnpm import:build`）重新入庫。
+#
+# 欄位說明
+#   id           主鍵，格式 p-<拼音>；一旦發佈不要改（指向它的連結會斷）
+#   name         繁體姓名（入庫 canonical）
+#   name_s       不寫，入庫時由 opencc 自動產生（避免手寫簡體出錯）
+#   zi           字；沒有就省略
+#   alias        別稱陣列；用於 person_passages 機器抽取，只放「書中真的會出現」的稱呼
+#   camp         '蜀' | '魏' | '吳' | '其他'
+#   summary      一段話生平（人工審定欄位；目前為 AI 初稿）
+#   deeds        事跡陣列（書中確實發生的事件）
+#   relations    關係陣列：name（對方姓名）、ref（若對方也在本表則填 id）、type
+#   first_chapter / last_chapter  不寫，入庫時由 person_passages 的命中回號推算
+#
+# reviewed 一律由檔案頂層的 reviewed 控制：未經人工逐條核對前保持 false，
+# 入庫後 persons.reviewed = 0，前端會顯示「AI 整理 · 未人工校對」。
+version: 1
+reviewed: false
+
+persons:
+  - id: "p-liubei"
+    name: "劉備"
+    zi: "玄德"
+    alias: ["玄德", "劉玄德"]
+    camp: "蜀"
+    summary: "涿郡人，中山靖王之後，早年織席販履為生。與關羽、張飛桃園結義，起兵討黃巾，屢敗屢起，先後依附公孫瓚、陶謙、曹操、袁紹、劉表，終取荊州、益州，建蜀漢稱帝。"
+    deeds: ["桃園結義", "三顧茅廬", "攜民渡江", "取西川", "白帝城託孤"]
+    relations:
+      - { name: "關羽", ref: "p-guanyu", type: "義兄" }
+      - { name: "張飛", ref: "p-zhangfei", type: "義弟" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "君臣" }
+
+  - id: "p-guanyu"
+    name: "關羽"
+    zi: "雲長"
+    alias: ["雲長", "關公", "美髯公"]
+    camp: "蜀"
+    summary: "河東解良人，因殺惡霸亡命江湖，與劉備、張飛結義。隨劉備轉戰各地，斬顏良、誅文醜，過五關斬六將；後鎮守荊州，水淹七軍威震華夏，因荊州後方空虛敗走麥城，被孫權所殺。"
+    deeds: ["桃園結義", "溫酒斬華雄", "斬顏良誅文醜", "過五關斬六將", "單刀赴會", "刮骨療毒", "水淹七軍", "敗走麥城"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "義兄" }
+      - { name: "張飛", ref: "p-zhangfei", type: "義弟" }
+      - { name: "曹操", ref: "p-caocao", type: "恩遇" }
+
+  - id: "p-zhangfei"
+    name: "張飛"
+    zi: "翼德"
+    alias: ["翼德", "張翼德"]
+    camp: "蜀"
+    summary: "涿郡屠戶，與劉備、關羽桃園結義。勇猛嗜酒，長坂橋獨退曹軍；入蜀時義釋嚴顏，屢立戰功。因鞭打部將，被范疆、張達刺殺。"
+    deeds: ["桃園結義", "怒鞭督郵", "長坂橋退敵", "義釋嚴顏"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "義兄" }
+      - { name: "關羽", ref: "p-guanyu", type: "義兄" }
+
+  - id: "p-zhugeliang"
+    name: "諸葛亮"
+    zi: "孔明"
+    alias: ["孔明", "諸葛孔明", "臥龍"]
+    camp: "蜀"
+    summary: "琅琊人，隱居隆中，人稱臥龍。劉備三顧茅廬後出山，定隆中對之策；赤壁之戰促成孫劉聯盟，後為蜀漢丞相，南征孟獲、六出祁山，病逝五丈原。"
+    deeds: ["隆中對", "火燒博望坡", "舌戰群儒", "借東風", "七擒孟獲", "六出祁山", "空城計", "病逝五丈原"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "姜維", ref: "p-jiangwei", type: "師徒" }
+      - { name: "司馬懿", ref: "p-simayi", type: "敵手" }
+
+  - id: "p-zhaoyun"
+    name: "趙雲"
+    zi: "子龍"
+    alias: ["子龍"]
+    camp: "蜀"
+    summary: "常山真定人，先隨公孫瓚，後歸劉備。長坂坡單騎救主，漢水之戰以寡敵眾，一生謹慎，是蜀漢後期少有的老成宿將。"
+    deeds: ["長坂坡單騎救主", "截江奪阿斗", "漢水拒曹軍"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "同僚" }
+
+  - id: "p-machao"
+    name: "馬超"
+    zi: "孟起"
+    alias: ["孟起", "馬孟起"]
+    camp: "蜀"
+    summary: "西涼馬騰之子，起兵報父仇，與曹操大戰潼關，殺得曹操割鬚棄袍；後兵敗投張魯，再歸劉備，封五虎上將。"
+    deeds: ["起兵報父仇", "潼關之戰", "歸降劉備"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "曹操", ref: "p-caocao", type: "仇敵" }
+
+  - id: "p-huangzhong"
+    name: "黃忠"
+    zi: "漢升"
+    alias: ["漢升"]
+    camp: "蜀"
+    summary: "南陽人，原為劉表部將，後歸劉備。定軍山一戰陣斬夏侯淵，年近七旬仍能開硬弓，為五虎上將之一。"
+    deeds: ["長沙歸漢", "定軍山斬夏侯淵"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "關羽", ref: "p-guanyu", type: "同僚" }
+
+  - id: "p-pangtong"
+    name: "龐統"
+    zi: "士元"
+    alias: ["士元", "鳳雛"]
+    camp: "蜀"
+    summary: "襄陽人，號鳳雛，與諸葛亮齊名。赤壁之戰獻連環計，後歸劉備任副軍師，進取西川時中箭死於落鳳坡。"
+    deeds: ["獻連環計", "耒陽縣理事", "落鳳坡殞命"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "同僚" }
+
+  - id: "p-jiangwei"
+    name: "姜維"
+    zi: "伯約"
+    alias: ["伯約"]
+    camp: "蜀"
+    summary: "天水人，原為魏將，被諸葛亮設計收降，受其衣缽。諸葛亮死後主持北伐，九伐中原，最終因復國之計失敗自刎。"
+    deeds: ["天水歸降", "九伐中原", "假降鍾會"]
+    relations:
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "師徒" }
+      - { name: "魏延", ref: "p-weiyan", type: "同僚" }
+
+  - id: "p-weiyan"
+    name: "魏延"
+    zi: "文長"
+    alias: ["文長"]
+    camp: "蜀"
+    summary: "義陽人，原為劉表部將，殺韓玄獻長沙歸劉備。勇猛而孤傲，諸葛亮死後與楊儀爭權，被馬岱所斬。"
+    deeds: ["獻長沙", "斬王雙", "子午谷之議"]
+    relations:
+      - { name: "劉備", ref: "p-liubei", type: "君臣" }
+      - { name: "楊儀", type: "仇敵" }
+
+  - id: "p-caocao"
+    name: "曹操"
+    zi: "孟德"
+    alias: ["孟德", "曹孟德"]
+    camp: "魏"
+    summary: "沛國譙縣人，父曹嵩為宦官曹騰養子。討董卓起兵，挾天子以令諸侯，官渡破袁紹、北征烏桓，統一北方，封魏王，死後其子曹丕稱帝追尊武帝。"
+    deeds: ["刺董卓獻刀", "青梅煮酒論英雄", "官渡之戰", "割髮代首", "望梅止渴", "赤壁之敗"]
+    relations:
+      - { name: "曹丕", ref: "p-caopi", type: "父子" }
+      - { name: "劉備", ref: "p-liubei", type: "敵手" }
+      - { name: "關羽", ref: "p-guanyu", type: "恩遇" }
+
+  - id: "p-caopi"
+    name: "曹丕"
+    zi: "子桓"
+    alias: ["子桓"]
+    camp: "魏"
+    summary: "曹操次子，與曹植爭嗣得立。曹操死後繼魏王位，逼漢獻帝禪讓，建魏稱帝；曾令曹植七步成詩。"
+    deeds: ["爭嗣得立", "受禪稱帝", "逼曹植七步成詩"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "父子" }
+      - { name: "曹植", type: "兄弟" }
+
+  - id: "p-simayi"
+    name: "司馬懿"
+    zi: "仲達"
+    alias: ["仲達"]
+    camp: "魏"
+    summary: "河內溫縣人，曹操時出仕，善忍善謀。諸葛亮北伐時為魏軍主帥，堅守不戰；後發動高平陵之變掌魏國大權，為晉代魏奠基。"
+    deeds: ["拒守渭南", "識破空城計（演義作中計而退）", "高平陵之變", "遺計定遼東"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "敵手" }
+
+  - id: "p-guojia"
+    name: "郭嘉"
+    zi: "奉孝"
+    alias: ["奉孝"]
+    camp: "魏"
+    summary: "潁川人，曹操謀士，屢出奇策：十勝十敗之論、料孫策之死、定遼東之計。三十八歲病死於徵烏桓途中，曹操哭之甚痛。"
+    deeds: ["十勝十敗論", "料孫策必死於刺客", "遺計定遼東"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+      - { name: "荀彧", ref: "p-xunyu", type: "同僚" }
+
+  - id: "p-xunyu"
+    name: "荀彧"
+    zi: "文若"
+    alias: ["文若"]
+    camp: "魏"
+    summary: "潁川人，曹操首席謀臣，力主迎漢獻帝於許都，官渡之戰前後穩住後方。因反對曹操進爵魏公，失寵憂死。"
+    deeds: ["勸迎天子", "守鄄城", "反對進爵魏公"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+      - { name: "郭嘉", ref: "p-guojia", type: "同僚" }
+
+  - id: "p-zhangliao"
+    name: "張遼"
+    zi: "文遠"
+    alias: ["文遠"]
+    camp: "魏"
+    summary: "原為呂布部將，呂布敗後歸曹操。逍遙津一戰以八百人破孫權十萬眾，威震江東。"
+    deeds: ["歸降曹操", "逍遙津之戰", "勸降關羽"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+      - { name: "關羽", ref: "p-guanyu", type: "故交" }
+
+  - id: "p-xuchu"
+    name: "許褚"
+    zi: "仲康"
+    alias: ["仲康", "虎痴"]
+    camp: "魏"
+    summary: "譙郡人，力大如虎，曹操貼身護衛。渭水之戰裸衣鬥馬超，多次於危難中救曹操脫險。"
+    deeds: ["裸衣鬥馬超", "渭水救曹操"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+      - { name: "馬超", ref: "p-machao", type: "敵手" }
+
+  - id: "p-xiahoudun"
+    name: "夏侯惇"
+    zi: "元讓"
+    alias: ["元讓"]
+    camp: "魏"
+    summary: "沛國人，曹操同族兄弟，早年隨曹操起兵。征呂布時中箭拔矢啖睛，後多掌後方屯田與糧草。"
+    deeds: ["隨曹操起兵", "拔矢啖睛"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+
+  - id: "p-dianwei"
+    name: "典韋"
+    alias: ["古之惡來"]
+    camp: "魏"
+    summary: "陳留人，曹操帳下猛將，掌大旗、持雙戟，人稱古之惡來。張繡夜襲時死守轅門，掩護曹操脫身而死。"
+    deeds: ["濮陽救主", "宛城死戰"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "君臣" }
+
+  - id: "p-sunquan"
+    name: "孫權"
+    zi: "仲謀"
+    alias: ["仲謀"]
+    camp: "吳"
+    summary: "孫堅次子，兄孫策死後繼位，據江東六郡。赤壁之戰聯劉抗曹，後稱帝建吳，晚年因嗣位之爭朝政漸亂。"
+    deeds: ["繼承江東", "赤壁抗曹", "稱帝建吳", "白衣渡江取荊州"]
+    relations:
+      - { name: "孫策", ref: "p-sunce", type: "兄弟" }
+      - { name: "周瑜", ref: "p-zhouyu", type: "君臣" }
+      - { name: "劉備", ref: "p-liubei", type: "敵手" }
+
+  - id: "p-sunce"
+    name: "孫策"
+    zi: "伯符"
+    alias: ["伯符"]
+    camp: "吳"
+    summary: "孫堅長子，以傳國玉璽換袁術兵馬，平定江東，人稱小霸王。後為許貢門客所傷，怒殺于吉後瘡裂而死。"
+    deeds: ["平定江東", "酣鬥太史慈", "怒斬于吉"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "兄弟" }
+      - { name: "太史慈", ref: "p-taishici", type: "君臣" }
+
+  - id: "p-zhouyu"
+    name: "周瑜"
+    zi: "公瑾"
+    alias: ["公瑾"]
+    camp: "吳"
+    summary: "廬江人，孫策舊友，娶小喬。赤壁之戰任東吳大都督，火燒曹軍；後與諸葛亮相爭，欲取荊州不成，箭瘡復發而死。"
+    deeds: ["赤壁火攻", "群英會", "三氣周瑜"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "君臣" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "敵手" }
+      - { name: "魯肅", ref: "p-lusu", type: "同僚" }
+
+  - id: "p-lusu"
+    name: "魯肅"
+    zi: "子敬"
+    alias: ["子敬"]
+    camp: "吳"
+    summary: "臨淮人，東吳主和派代表，力主孫劉聯盟。周瑜死後接掌都督，單刀赴會與關羽議荊州。"
+    deeds: ["促成孫劉聯盟", "單刀赴會", "接掌都督"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "君臣" }
+      - { name: "諸葛亮", ref: "p-zhugeliang", type: "同僚" }
+
+  - id: "p-lvmeng"
+    name: "呂蒙"
+    zi: "子明"
+    alias: ["子明"]
+    camp: "吳"
+    summary: "汝南人，少時不讀書，後發憤力學，令魯肅刮目相看。白衣渡江偷襲荊州，擒殺關羽，不久病死。"
+    deeds: ["士別三日刮目相看", "白衣渡江", "擒關羽"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "君臣" }
+      - { name: "關羽", ref: "p-guanyu", type: "敵手" }
+
+  - id: "p-luxun"
+    name: "陸遜"
+    zi: "伯言"
+    alias: ["伯言"]
+    camp: "吳"
+    summary: "吳郡人，書生出身。夷陵之戰任大都督，堅守不出，火燒連營七百里大破劉備；後因捲入嗣位之爭，憂憤而死。"
+    deeds: ["夷陵火燒連營", "石亭之戰"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "君臣" }
+      - { name: "劉備", ref: "p-liubei", type: "敵手" }
+
+  - id: "p-taishici"
+    name: "太史慈"
+    zi: "子義"
+    alias: ["子義"]
+    camp: "吳"
+    summary: "東萊人，以信義著稱。曾與孫策酣鬥不分勝負，後歸東吳，隨軍征戰，病卒於合肥之戰前後。"
+    deeds: ["酣鬥孫策", "北海救孔融"]
+    relations:
+      - { name: "孫策", ref: "p-sunce", type: "君臣" }
+
+  - id: "p-ganning"
+    name: "甘寧"
+    zi: "興霸"
+    alias: ["興霸"]
+    camp: "吳"
+    summary: "巴郡人，曾為江賊，後投東吳。百騎劫魏營全身而退，孫權嘆「孟德有張遼，孤有興霸」。"
+    deeds: ["百騎劫營", "濡須之戰"]
+    relations:
+      - { name: "孫權", ref: "p-sunquan", type: "君臣" }
+      - { name: "張遼", ref: "p-zhangliao", type: "敵手" }
+
+  - id: "p-dongzhuo"
+    name: "董卓"
+    zi: "仲穎"
+    alias: ["仲穎"]
+    camp: "其他"
+    summary: "隴西人，帶西涼兵入洛陽誅宦官，廢少帝立獻帝，專權殘暴，焚燒洛陽遷都長安。後被王允、呂布設連環計誅殺。"
+    deeds: ["入洛陽專權", "廢立天子", "焚燒洛陽", "死於連環計"]
+    relations:
+      - { name: "呂布", ref: "p-lvbu", type: "義父子" }
+      - { name: "王允", type: "仇敵" }
+
+  - id: "p-lvbu"
+    name: "呂布"
+    zi: "奉先"
+    alias: []
+    camp: "其他"
+    summary: "五原人，弓馬嫻熟，人稱人中呂布。先後依附丁原、董卓，皆反殺其主；轅門射戟解劉備之圍，終為曹操擒殺於白門樓。"
+    deeds: ["三英戰呂布", "轅門射戟", "誅殺董卓", "白門樓殞命"]
+    relations:
+      - { name: "董卓", ref: "p-dongzhuo", type: "義父子" }
+      - { name: "劉備", ref: "p-liubei", type: "恩怨" }
+      - { name: "貂蟬", type: "夫妻" }
+
+  - id: "p-yuanshao"
+    name: "袁紹"
+    zi: "本初"
+    alias: ["本初"]
+    camp: "其他"
+    summary: "汝南人，四世三公之後，討董卓時為十八路諸侯盟主。據河北四州，官渡之戰敗於曹操，兩年後病死，諸子相爭而亡。"
+    deeds: ["討董卓為盟主", "官渡之戰", "河北稱雄"]
+    relations:
+      - { name: "曹操", ref: "p-caocao", type: "敵手" }
+      - { name: "袁術", type: "兄弟" }

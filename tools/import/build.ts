@@ -41,6 +41,7 @@ export interface BuildResult {
   chapters: number;
   passages: number;
   chunksWritten: number;
+  indexChunks: number;
   ftsRows: number;
   embeddingsPending: number;
   embeddingsWritten: number;
@@ -227,6 +228,112 @@ export function buildContent(
   };
 }
 
+/**
+ * M4 任務 23：索引塊 —— 人物 / 典故 / 名句各建一個檢索塊（kind 區分、ref_id 指向實體）。
+ *
+ * 為什麼要建：問答的檢索只認 chunks 表。原文塊能回答「書裡怎麼寫的」，回答不了
+ * 「關羽是誰」「空城計是什麼意思」——那類答案在 persons / allusions / quotes 裡。
+ * 索引塊把結構化資料也變成可檢索的文字，與原文塊在 RRF 融合裡同場競爭。
+ *
+ * 塊 id 用 `<kind>:<refId>#0`（原文塊是 `c001-p003#0`，兩者不會撞）；
+ * passage_id 用該實體的代表段落（人物取最早出場段、典故/名句取出處段），
+ * 這樣點出處跳原文時有地方可去。
+ */
+export function buildIndexChunks(store: Store): ChunkRow[] {
+  const out: ChunkRow[] = [];
+  const anchorOf = (no: number, seq: number): string =>
+    `c${String(no).padStart(3, '0')}-p${String(seq).padStart(3, '0')}`;
+
+  const firstPersonPassage = store.db.prepare(
+    'SELECT passage_id AS pid FROM person_passages WHERE person_id = ? ORDER BY passage_id LIMIT 1',
+  );
+
+  for (const person of store.listPersons()) {
+    const anchor = (firstPersonPassage.get(person.id) as { pid: string } | undefined)?.pid;
+    const relations = store.getPersonDetail(person.id)?.relations ?? [];
+    const lines = [`人物 · ${person.name}${person.zi !== null ? `（字${person.zi}）` : ''}`];
+    const span =
+      person.firstChapter !== null && person.lastChapter !== null
+        ? person.firstChapter === person.lastChapter
+          ? `第${person.firstChapter}回`
+          : `第${person.firstChapter}–${person.lastChapter}回`
+        : '出場回號不明';
+    lines.push(`${person.camp ?? '陣營不詳'} · ${span}`);
+    lines.push(person.summary);
+    if (person.alias !== null) lines.push(`別稱：${person.alias}`);
+    if (person.deeds.length > 0) lines.push(`事蹟：${person.deeds.join('、')}`);
+    if (relations.length > 0) {
+      lines.push(`關係：${relations.map((r) => `${r.name}（${r.type}）`).join('、')}`);
+    }
+    const text = lines.join('\n');
+    out.push({
+      id: `person:${person.id}#0`,
+      passageId: anchor ?? anchorOf(person.firstChapter ?? 1, 1),
+      ord: 0,
+      text,
+      textS: toSimplified(text),
+      chapterNo: person.firstChapter ?? 1,
+      kind: 'person',
+      refId: person.id,
+      meta: { persons: [person.name], keywords: [person.name] },
+    });
+  }
+
+  for (const allusion of store.listAllusions()) {
+    const from = allusion.chapterFrom ?? 1;
+    const to = allusion.chapterTo ?? from;
+    const span = from === to ? `第${from}回` : `第${from}–${to}回`;
+    const text = [
+      `典故 · ${allusion.name}（${span}）`,
+      `原文：${allusion.text}`,
+      `釋義：${allusion.meaning}`,
+    ].join('\n');
+    out.push({
+      id: `allusion:${allusion.id}#0`,
+      passageId: allusion.passageId ?? anchorOf(from, 1),
+      ord: 0,
+      text,
+      textS: toSimplified(text),
+      chapterNo: from,
+      kind: 'allusion',
+      refId: allusion.id,
+      meta: { persons: [], keywords: [allusion.name] },
+    });
+  }
+
+  for (const quote of store.listQuotes()) {
+    const chapterNo = Number(/(\d+)/.exec(quote.fromLabel)?.[1] ?? '1');
+    const text = [`名句 · ${quote.fromLabel}`, `「${quote.text}」`, quote.meaning ?? '']
+      .filter((l) => l !== '')
+      .join('\n');
+    out.push({
+      id: `quote:${quote.id}#0`,
+      passageId: quote.passageId ?? anchorOf(chapterNo, 1),
+      ord: 0,
+      text,
+      textS: toSimplified(text),
+      chapterNo,
+      kind: 'quote',
+      refId: String(quote.id),
+      meta: { persons: [], keywords: [] },
+    });
+  }
+
+  return out;
+}
+
+/** 重建索引塊（先刪掉所有非 passage 的塊，再寫入現有實體）——seeds 改完重跑即可。 */
+export function rebuildIndexChunks(store: Store): { written: number; ftsRows: number } {
+  const chunks = buildIndexChunks(store);
+  const applied = store.transaction(() => {
+    store.db.prepare("DELETE FROM chunks WHERE kind <> 'passage'").run();
+    const n = store.upsertChunks(chunks);
+    const fts = store.rebuildFts();
+    return { n, fts };
+  });
+  return { written: applied.n, ftsRows: applied.fts };
+}
+
 export interface EmbedPendingResult {
   pending: number;
   written: number;
@@ -299,6 +406,7 @@ export async function buildFromSource(opts: BuildOptions): Promise<BuildResult> 
       chapters: chapters.length,
       passages: chapters.reduce((s, c) => s + c.paragraphs.length, 0),
       chunksWritten: 0,
+      indexChunks: 0,
       ftsRows: 0,
       embeddingsPending: 0,
       embeddingsWritten: 0,
@@ -308,6 +416,10 @@ export async function buildFromSource(opts: BuildOptions): Promise<BuildResult> 
       const content = buildContent(store, chapters);
       result.chunksWritten = content.chunksWritten;
       result.ftsRows = content.ftsRows;
+      // M4：索引塊跟著內容層一起重建（seeds 改過就重跑本命令）
+      const index = rebuildIndexChunks(store);
+      result.indexChunks = index.written;
+      result.ftsRows = index.ftsRows;
     }
     if (!opts.noEmbed && !opts.contentOnly) {
       const emb = await embedPending(store, readEmbedConfig());
@@ -340,9 +452,10 @@ async function main(): Promise<void> {
 
     if (!opts.embedOnly) {
       const content = buildContent(store, chapters);
+      const index = rebuildIndexChunks(store);
       console.log(
         `[3/5] 内容层已提交（单事务）：${content.rows.chapters} 回 / ${content.rows.passages} 段 / ` +
-          `chunks=${content.chunksWritten} / fts=${content.ftsRows}`,
+          `chunks=${content.chunksWritten}（含索引块 ${index.written}）/ fts=${index.ftsRows}`,
       );
     } else {
       console.log('[3/5] --embed-only：跳过内容层重建');

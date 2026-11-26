@@ -43,6 +43,16 @@ import {
 } from './sqlite/embeddings.ts';
 import { searchFts as runSearchFts } from './sqlite/search.ts';
 import { readMetaCounts } from './sqlite/meta.ts';
+import {
+  findPassageByText as locatePassage,
+  getAllusion as readAllusion,
+  getPersonDetail as readPersonDetail,
+  listAllusions as readAllusions,
+  listPersons as readPersons,
+  listQuotes as readQuotes,
+  listTimeline as readTimeline,
+  replaceIndexData as writeIndexData,
+} from './sqlite/index-data.ts';
 
 export type * from './types.ts';
 export type { Store } from './types.ts';
@@ -274,6 +284,38 @@ export function openStore(opts: OpenStoreOptions): Store {
           promptTokens: row.promptTokens ?? null,
           completionTokens: row.completionTokens ?? null,
         });
+      },
+
+      replaceIndexData(data) {
+        inTransaction(db, () => writeIndexData(db, data));
+      },
+
+      listPersons() {
+        return readPersons(db);
+      },
+
+      getPersonDetail(id: string) {
+        return readPersonDetail(db, id);
+      },
+
+      listAllusions() {
+        return readAllusions(db);
+      },
+
+      getAllusion(id: string) {
+        return readAllusion(db, id);
+      },
+
+      listQuotes() {
+        return readQuotes(db);
+      },
+
+      listTimeline() {
+        return readTimeline(db);
+      },
+
+      findPassageByText(chapterFrom: number, chapterTo: number, needle: string) {
+        return locatePassage(db, chapterFrom, chapterTo, needle);
       },
     };
 

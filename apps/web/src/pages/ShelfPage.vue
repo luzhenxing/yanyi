@@ -11,8 +11,23 @@ import PaperCard from '../components/base/PaperCard.vue';
 import ReviewBadge from '../components/base/ReviewBadge.vue';
 import ScriptText from '../components/base/ScriptText.vue';
 import Skeleton from '../components/base/Skeleton.vue';
-import { fetchChapter, fetchChapters } from '../lib/api.ts';
-import type { ChapterSummary, ReaderPassage } from '../lib/api.ts';
+import TimelineList from '../components/index/TimelineList.vue';
+import {
+  fetchAllusions,
+  fetchChapter,
+  fetchChapters,
+  fetchPersons,
+  fetchQuotes,
+  fetchTimeline,
+} from '../lib/api.ts';
+import type {
+  AllusionItem,
+  ChapterSummary,
+  PersonItem,
+  QuoteItem,
+  ReaderPassage,
+  TimelineItem,
+} from '../lib/api.ts';
 import { chapterTitleBody, chineseNumber } from '../lib/format.ts';
 import { useMeta } from '../lib/useMeta.ts';
 
@@ -33,6 +48,13 @@ const readingTitle = ref('');
 const readingPassage = ref<ReaderPassage | null>(null);
 const readingLoaded = ref(false);
 
+/* M4 索引資料（人物 / 典故 / 年表 / 名句） */
+const persons = ref<PersonItem[]>([]);
+const allusions = ref<AllusionItem[]>([]);
+const quotes = ref<QuoteItem[]>([]);
+const timeline = ref<TimelineItem[]>([]);
+const indexLoaded = ref(false);
+
 const readingHeading = computed(() =>
   readingNo.value === null ? '三國演義' : `第 ${chineseNumber(readingNo.value)} 回　${readingTitle.value}`,
 );
@@ -41,6 +63,19 @@ const readingLabel = computed(() =>
     ? ''
     : `第 ${chineseNumber(readingNo.value)} 回 · 第 ${readingPassage.value?.seq ?? 1} 段`,
 );
+
+/** 人物榜：名單已按出場回號排序，取前 6 位。 */
+const topPersons = computed(() => persons.value.slice(0, 6));
+
+/** 典故卡：固定取前三則（桃園結義、怒鞭督郵、溫酒斬華雄），寧可少不亂抽。 */
+const topAllusions = computed(() => allusions.value.slice(0, 3));
+
+/** 今日一句：按當天日期輪換，同一天看到同一句。 */
+const todayQuote = computed(() => {
+  if (quotes.value.length === 0) return null;
+  const day = Math.floor(Date.now() / 86_400_000);
+  return quotes.value[day % quotes.value.length] ?? null;
+});
 
 /** 上次讀到第幾回（TextPage 寫入 localStorage['sg.reading']）→ 取回該回開頭做預覽。 */
 async function loadReading(): Promise<void> {
@@ -58,6 +93,21 @@ async function loadReading(): Promise<void> {
   readingLoaded.value = true;
 }
 
+/** 索引資料失敗不能讓整頁掛掉：各卡片顯示 0 並保留下方說明。 */
+async function loadIndex(): Promise<void> {
+  const [personList, allusionList, quoteList, timelineList] = await Promise.all([
+    fetchPersons().catch(() => [] as PersonItem[]),
+    fetchAllusions().catch(() => [] as AllusionItem[]),
+    fetchQuotes().catch(() => [] as QuoteItem[]),
+    fetchTimeline().catch(() => [] as TimelineItem[]),
+  ]);
+  persons.value = personList;
+  allusions.value = allusionList;
+  quotes.value = quoteList;
+  timeline.value = timelineList;
+  indexLoaded.value = true;
+}
+
 function ask(question: string): void {
   void router.push(`/ask/${encodeURIComponent(question)}`);
 }
@@ -66,38 +116,13 @@ function readChapter(): void {
   void router.push(`/text/${readingNo.value ?? 1}`);
 }
 
-/** 尚無資料的索引卡（M4 上線）：只說明範圍，不放假資料。 */
-const pendingCards = [
-  {
-    key: 'persons',
-    title: '人物榜',
-    icon: Users,
-    count: computed(() => meta.value?.persons ?? 0),
-    note: '30 位主要人物：字號、陣營、事蹟與出處。',
-  },
-  {
-    key: 'allusions',
-    title: '典故卡',
-    icon: ScrollText,
-    count: computed(() => meta.value?.allusions ?? 0),
-    note: '30 則典故：出處原文與一句話說明。',
-  },
-  {
-    key: 'timeline',
-    title: '大事年表',
-    icon: CalendarDays,
-    count: computed(() => meta.value?.timeline ?? 0),
-    note: '依回目整理的重大事件，可跳回原文。',
-  },
-];
-
 onMounted(async () => {
   try {
     chapters.value = await fetchChapters();
   } catch {
     chapters.value = [];
   }
-  await loadReading();
+  await Promise.all([loadReading(), loadIndex()]);
 });
 </script>
 
@@ -135,36 +160,105 @@ onMounted(async () => {
         </template>
       </PaperCard>
 
-      <PaperCard variant="framed" padding="md">
+      <PaperCard variant="framed" padding="md" class="flex flex-col">
         <h2 class="font-serif text-lg text-ink-900">今日一句</h2>
         <div class="mt-3 flex items-start gap-2">
           <Quote :size="16" class="mt-1 shrink-0 text-gold-500" aria-hidden="true" />
-          <p class="text-sm text-ink-500">
-            名句庫隨 M4 的索引一起上線；上線後這裡每天輪換一句原文，並標明出自哪一回。
-          </p>
+          <div class="flex flex-col gap-2">
+            <template v-if="todayQuote !== null">
+              <p class="quote-block measure-text text-base text-ink-900">
+                「<ScriptText :text="todayQuote.text" />」
+              </p>
+              <p class="text-xs text-ink-500"><ScriptText :text="todayQuote.fromLabel" /></p>
+            </template>
+            <Skeleton v-else-if="!indexLoaded" :lines="2" />
+            <p v-else class="text-sm text-ink-500">名句庫還沒有資料（跑 pnpm import:seeds）。</p>
+          </div>
         </div>
-        <RouterLink to="/allusions" class="mt-3 inline-block text-sm text-seal-600 hover:text-seal-700">
+        <RouterLink to="/allusions" class="mt-auto pt-3 text-sm text-seal-600 hover:text-seal-700">
           看典故與名句
         </RouterLink>
       </PaperCard>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
-      <PaperCard v-for="card in pendingCards" :key="card.key" variant="framed" padding="md">
+    <div class="grid items-start gap-4 md:grid-cols-2">
+      <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <component :is="card.icon" :size="18" class="text-seal-600" aria-hidden="true" />
-            <h2 class="font-serif text-lg text-ink-900">{{ card.title }}</h2>
+            <Users :size="18" class="text-seal-600" aria-hidden="true" />
+            <h2 class="font-serif text-lg text-ink-900">人物榜</h2>
           </div>
-          <span class="font-mono text-sm text-ink-500 tabular-nums">{{ card.count.value }}</span>
+          <span class="font-mono text-sm tabular-nums text-ink-500">{{ persons.length }}</span>
         </div>
-        <p class="mt-2 text-sm text-ink-500">{{ card.note }}</p>
-        <div class="mt-3 flex items-center gap-2">
+
+        <Skeleton v-if="!indexLoaded" :lines="4" />
+        <p v-else-if="topPersons.length === 0" class="text-sm text-ink-500">
+          人物索引還沒有資料（跑 pnpm import:seeds）。
+        </p>
+        <ul v-else class="flex flex-wrap gap-2">
+          <li v-for="person in topPersons" :key="person.id">
+            <RouterLink
+              :to="`/persons/${person.id}`"
+              class="inline-flex items-baseline gap-1 rounded-sm border border-line-300 bg-paper-100 px-2.5 py-1 text-sm text-ink-900 hover:bg-paper-200"
+            >
+              <ScriptText :text="person.name" />
+              <span v-if="person.zi" class="text-xs text-ink-500">字<ScriptText :text="person.zi" /></span>
+            </RouterLink>
+          </li>
+        </ul>
+
+        <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
+          <RouterLink to="/persons" class="text-sm text-seal-600 hover:text-seal-700">看全部人物</RouterLink>
           <ReviewBadge :reviewed="false" />
-          <span class="text-xs text-ink-500">M4 上線</span>
+        </div>
+      </PaperCard>
+
+      <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <ScrollText :size="18" class="text-seal-600" aria-hidden="true" />
+            <h2 class="font-serif text-lg text-ink-900">典故卡</h2>
+          </div>
+          <span class="font-mono text-sm tabular-nums text-ink-500">{{ allusions.length }}</span>
+        </div>
+
+        <Skeleton v-if="!indexLoaded" :lines="4" />
+        <p v-else-if="topAllusions.length === 0" class="text-sm text-ink-500">
+          典故索引還沒有資料（跑 pnpm import:seeds）。
+        </p>
+        <ul v-else class="flex flex-col gap-3">
+          <li v-for="item in topAllusions" :key="item.id" class="flex flex-col gap-1">
+            <RouterLink :to="`/allusions/${item.id}`" class="text-base text-ink-900 hover:text-seal-600">
+              <ScriptText :text="item.name" />
+            </RouterLink>
+            <p class="line-clamp-2 text-sm text-ink-700"><ScriptText :text="item.meaning" /></p>
+          </li>
+        </ul>
+
+        <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
+          <RouterLink to="/allusions" class="text-sm text-seal-600 hover:text-seal-700">
+            看全部典故
+          </RouterLink>
+          <ReviewBadge :reviewed="false" />
         </div>
       </PaperCard>
     </div>
+
+    <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <CalendarDays :size="18" class="text-seal-600" aria-hidden="true" />
+          <h2 class="font-serif text-lg text-ink-900">大事年表</h2>
+        </div>
+        <span class="font-mono text-sm tabular-nums text-ink-500">{{ timeline.length }}</span>
+      </div>
+
+      <Skeleton v-if="!indexLoaded" :lines="5" />
+      <p v-else-if="timeline.length === 0" class="text-sm text-ink-500">
+        年表還沒有資料（跑 pnpm import:seeds）。
+      </p>
+      <TimelineList v-else :items="timeline" :limit="8" />
+    </PaperCard>
 
     <PaperCard variant="framed" padding="md">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -180,9 +274,11 @@ onMounted(async () => {
         </Chip>
       </div>
       <p class="mt-3 text-xs text-ink-500">
-        目前收錄 {{ meta?.chapters ?? 120 }} 回原文{{
-          meta === null ? '' : `（${meta.passages} 段）`
-        }}；人物、典故、名句、年表隨 M4 上線，未上線前不顯示假資料。
+        目前收錄 {{ meta?.chapters ?? 120 }} 回原文{{ meta === null ? '' : `（${meta.passages} 段）` }}、{{
+          meta?.persons ?? 0
+        }}
+        位人物、{{ meta?.allusions ?? 0 }} 則典故、{{ meta?.quotes ?? 0 }} 句名句、{{ meta?.timeline ?? 0 }}
+        條年表；索引內容標明為 AI 整理、未經人工校對。
       </p>
     </PaperCard>
 
