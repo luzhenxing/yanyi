@@ -1,0 +1,8 @@
+/**
+ * 樣式入口：唯一的 import 點（設計系統 §2）。
+ * 業務組件不要直接 import 這裡的分檔，統一由 main.ts 引入一次。
+ */
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css';
+@import './components.css';

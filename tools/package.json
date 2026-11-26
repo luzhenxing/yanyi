@@ -1,0 +1,10 @@
+{
+  "name": "@yanyi/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@yanyi/core": "workspace:*",
+    "@yanyi/storage": "workspace:*"
+  }
+}

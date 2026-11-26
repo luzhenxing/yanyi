@@ -1,0 +1,16 @@
+# 不進 Prettier 的檔案
+node_modules
+pnpm-lock.yaml
+
+# 資料與產物
+data
+apps/web/dist
+apps/web/public/fonts
+
+# 使用者提供的參考素材（設計文件與靜態原型）——只讀，不要動
+demo
+docs/superpowers
+
+# 備份與補丁
+.backup-*
+*-changes-*.patch

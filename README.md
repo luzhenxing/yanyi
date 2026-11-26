@@ -2,16 +2,46 @@
 
 《三國演義》知識庫 —— 帶出處的問答 + 原文閱讀 + 人物典故索引。
 
-**當前狀態：設計與原型階段。** 這個倉庫裡目前只有交互原型和兩份設計文檔，還沒有可運行產品代碼；下一步按設計文檔的 M1–M6 落地。
+**當前狀態：M3 原文閱讀已完成**（2026-11-26）。原文 120 回可讀可搜（目錄、段落、夾注、搜尋跳轉、出處定位）、可問可查（回答一律帶出處、檢索不到就拒答）、書架頁可用；M1 數據底座、M2 問答見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`。人物典故索引、評估與打磨（M4–M6）尚未開始；白話生成管線（設計 §6.2）尚未實作，目前 120 回只有原文。
 
 ## 現在有什麼
 
-| 路徑 | 內容 |
-| --- | --- |
-| `demo/` | 純靜態交互原型（零依賴、無構建）：書架首頁、原文閱讀（繁/簡切換、白話、夾註、選字問句）、人物檔案與關係圖、典故名句、帶出處問答（含拒答路徑）。數據為 5 回節選的**模擬數據**。 |
-| `docs/superpowers/specs/2026-11-25-yanyi-design.md` | 產品與技術設計：技術選型、SQLite schema、數據流水線、檢索與生成、API 契約、30 題評估集、里程碑 M1–M6（32 個任務）。 |
-| `docs/superpowers/specs/2026-11-25-yanyi-design-system.md` | 設計系統：配色/字階/間距 token、45 個組件規格、五頁佈局、繁簡規範、視覺驗收（`pnpm lint:design` 六項自動檢查）。 |
-| `demo/screenshots/` | 原型截圖（視覺基準，供實現時對照）。 |
+| 路徑                                                       | 內容                                                                                                                                                                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core/`                                           | 核心庫：繁簡轉換、段落切塊、embedding 客戶端、檢索（FTS5 + 向量 + RRF）、提示詞組裝、流式對話、回答與引用核對（`@yanyi/core`）。                                                                         |
+| `packages/storage/`                                        | 存儲層：SQLite + sqlite-vec + FTS5 的 schema、寫入、檢索（`@yanyi/storage`）。換 Postgres 只改這一層。                                                                                                   |
+| `packages/server/`                                         | HTTP 服務：`/api/ask`（SSE 串流）、`/api/meta`、`/api/health`，閱讀接口 `/api/chapters`、`/api/chapters/:no`、`/api/passages/:id`、`/api/search`，錯誤一律 `{error:{code,message}}`（`@yanyi/server`）。 |
+| `apps/web/`                                                | Vue 3 + Vite 前端：書架、原文、人物、典故、問答五頁；設計系統樣式集中在 `apps/web/src/design/`。                                                                                                         |
+| `tools/import/`                                            | 公版原文抓取清洗（`source.ts`）、入庫建索引（`build.ts`）、Markdown 匯出（`export.ts`）。                                                                                                                |
+| `tools/db-stats.ts`                                        | 資料庫規模／一致性檢查，`--check` 直接跑 M1 驗收。                                                                                                                                                       |
+| `tools/lint-design.mjs`                                    | 設計系統自動檢查（硬編碼樣式、任意值檔位、對比度 → `docs/a11y-contrast.md`）。                                                                                                                           |
+| `tests/`                                                   | 185 個測試 / 24 個 suite（core、storage、import、server 四層）。                                                                                                                                         |
+| `docs/data-notes.md`                                       | 資料底座說明：來源、規模、清洗規則、檢索閾值實測、已知限制、復現步驟。                                                                                                                                   |
+| `docs/m2-verification.md`                                  | M2 驗收記錄：實測數據、7 個只有真跑才會發現的 bug、5 處刻意偏離、未驗證清單。                                                                                                                            |
+| `docs/m3-verification.md`                                  | M3 驗收記錄：閱讀接口實測、原文頁走查（含 sticky 疊層與定位兩個真機 bug）、繁簡 0 漏轉、未驗證清單。                                                                                                     |
+| `docs/m1-contracts.md`                                     | M1 模組間接口契約（凍結）。                                                                                                                                                                              |
+| `docs/screenshots/m2/`、`docs/screenshots/m3/`             | 真機截圖（回答、拒答、簡體、深色、375px；原文頁與書架）。                                                                                                                                                |
+| `demo/`                                                    | 純靜態交互原型（零依賴、無構建）：只作視覺與交互參考，不複用代碼。                                                                                                                                       |
+| `docs/superpowers/specs/2026-11-25-yanyi-design.md`        | 產品與技術設計：技術選型、SQLite schema、數據流水線、檢索與生成、API 契約、30 題評估集、里程碑 M1–M6（32 個任務）。                                                                                      |
+| `docs/superpowers/specs/2026-11-25-yanyi-design-system.md` | 設計系統：配色/字階/間距 token、45 個組件規格、五頁佈局、繁簡規範、視覺驗收（`pnpm lint:design` 六項自動檢查）。                                                                                         |
+| `demo/screenshots/`                                        | 原型截圖（視覺基準，供實現時對照）。                                                                                                                                                                     |
+
+## 上手
+
+```powershell
+pnpm install
+pnpm import:source      # 抓 120 回公版原文（約 3–4 分鐘，會快取）
+pnpm import:build       # 入庫 + 切塊 + 向量 + FTS（約 2 分鐘）
+pnpm db:stats --check   # 看規模並跑 M1 驗收
+
+pnpm dev                # 同時起 API（8787）與前端（5173），打開 http://localhost:5173
+pnpm build              # 前端生產建置
+pnpm start              # 只起 API 服務
+pnpm test               # 185 個測試
+pnpm lint:design        # 設計系統自動檢查
+```
+
+前端開發時 `/api` 由 Vite 代理到 `127.0.0.1:8787`（可用 `YANYI_API` 改），所以不需要開 CORS。前端埠被佔用時 Vite 會自動換埠（例如 5174），以終端機印出的網址為準。
 
 ## 打開原型
 
@@ -34,6 +64,8 @@ python -m http.server 5123 --directory demo
 ## 配置
 
 複製 `.env.example` 為 `.env`，填入對話模型與 embedding 的 key。真實值沿用 `D:\code\job\English-learning\.env`（同一個內部網關，key 與 URL 通用）：對話 `deepseek-v4.1-flash`、向量 `text-embedding-v3`（1024 維、批次上限 10）。`.env` 已被 `.gitignore` 忽略。
+
+對話模型預設帶 `reasoning_effort: 'none'` 送出（即關閉思考）：這個供應商的推理模型會把 `max_tokens` 全花在思考上導致正文為空。想對照品質可設 `CHAT_REASONING_EFFORT=medium`，同時把 `CHAT_MAX_TOKENS` 調大。
 
 ## 開發約定
 

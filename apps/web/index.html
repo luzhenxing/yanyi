@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant" data-script="t" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>演義 · 三國演義知識庫</title>
+    <meta
+      name="description"
+      content="演義（yanyi）：《三國演義》原文閱讀與帶出處問答。原文取自維基文庫公版毛本，AI 回答一律標明出處。"
+    />
+    <link rel="icon" href="data:," />
+    <script>
+      // 首屏渲染前套用繁簡與主題偏好，避免閃爍（設計系統 §10）
+      (function () {
+        try {
+          var s = localStorage.getItem('sg.script');
+          if (s === 's' || s === 't') document.documentElement.dataset.script = s;
+          var t = localStorage.getItem('sg.theme');
+          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+        } catch (err) {
+          /* 私密模式下 localStorage 可能不可用，忽略即可 */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

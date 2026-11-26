@@ -1,0 +1,20 @@
+{
+  "name": "@yanyi/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "yanyi HTTP 服務層（Fastify）：/api/ask SSE、/api/meta、/api/health；M3 起再補原文與索引接口。",
+  "exports": {
+    ".": "./src/index.ts",
+    "./app": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env src/index.ts",
+    "start": "node --env-file-if-exists=../../.env src/index.ts"
+  },
+  "dependencies": {
+    "@yanyi/core": "workspace:*",
+    "@yanyi/storage": "workspace:*",
+    "fastify": "^5.6.2"
+  }
+}

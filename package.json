@@ -1,0 +1,39 @@
+{
+  "name": "yanyi",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "演義（yanyi）· 三國演義知識庫",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:watch": "node --test --watch \"tests/**/*.test.ts\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "dev": "pnpm --parallel --filter @yanyi/server --filter @yanyi/web dev",
+    "dev:server": "pnpm --filter @yanyi/server dev",
+    "dev:web": "pnpm --filter @yanyi/web dev",
+    "build": "pnpm --filter @yanyi/web build",
+    "preview": "pnpm --filter @yanyi/web preview",
+    "start": "pnpm --filter @yanyi/server start",
+    "lint:design": "node tools/lint-design.mjs",
+    "import:source": "node --env-file-if-exists=.env tools/import/source.ts",
+    "import:build": "node --env-file-if-exists=.env tools/import/build.ts",
+    "import:export": "node --env-file-if-exists=.env tools/import/export.ts",
+    "db:stats": "node --env-file-if-exists=.env tools/db-stats.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.10",
+    "@yanyi/core": "workspace:*",
+    "@yanyi/storage": "workspace:*",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

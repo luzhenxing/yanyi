@@ -1,0 +1,16 @@
+{
+  "name": "@yanyi/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./chunk": "./src/chunk.ts",
+    "./script": "./src/script.ts",
+    "./embed": "./src/embed.ts",
+    "./env": "./src/env.ts"
+  },
+  "dependencies": {
+    "opencc-js": "^1.4.2"
+  }
+}

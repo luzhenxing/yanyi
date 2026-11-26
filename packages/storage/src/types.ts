@@ -1,0 +1,168 @@
+/**
+ * @yanyi/storage 對外型別（契約 docs/m1-contracts.md §2.1，凍結）
+ */
+
+import type Database from 'better-sqlite3';
+
+export type ChunkKind = 'passage' | 'person' | 'allusion' | 'quote';
+
+export interface ChapterRow {
+  no: number; // 1..120
+  title: string; // 繁體回目
+  titleS: string; // 簡體回目
+}
+/** 目錄頁用：回目 + 規模（M3 新增，contract §2.1 追加） */
+export interface ChapterSummaryRow {
+  no: number;
+  title: string;
+  titleS: string;
+  passages: number;
+  chunks: number;
+}
+export interface PassageRow {
+  id: string; // 'c001-p003'
+  chapterNo: number;
+  seq: number; // 從 1 起
+  text: string; // 繁體原文
+  textS: string; // 簡體快照
+  plain?: string | null; // 白話（M1 為 null）
+  plainReviewed?: 0 | 1;
+  source?: string; // 默認 'public-domain'
+}
+export interface NoteRow {
+  /** 可省略：replaceNotes(passageId, notes) 以它的第一個參數為準。 */
+  passageId?: string;
+  word: string;
+  pinyin?: string | null;
+  meaning: string;
+  reviewed?: 0 | 1;
+}
+export interface ChunkRow {
+  // 與 core 的 ChunkRow 結構一致（結構化型別，可直接傳）
+  id: string;
+  passageId: string;
+  ord: number;
+  text: string;
+  textS: string;
+  chapterNo: number;
+  kind: ChunkKind;
+  refId: string | null;
+  meta: { persons: string[]; keywords: string[] };
+}
+export interface EmbeddingRow {
+  chunkId: string;
+  model: string;
+  dim: number;
+  vec: Buffer; // float32 小端，長度 = dim*4
+  hash: string; // sha256(text + model)，內容去重用
+  createdAt: string; // ISO
+}
+export interface SearchHitRow {
+  chunkId: string;
+  score: number; // bm25 分數（越小越相關）或 like 命中時的合成分
+  rank: number; // 0 起的名次，供 RRF 用
+}
+export interface KnnHitRow {
+  chunkId: string;
+  distance: number; // 余弦距離（0=相同）
+  rank: number;
+}
+export interface ChunkBrief {
+  id: string;
+  passageId: string;
+  chapterNo: number;
+  kind: ChunkKind;
+  text: string;
+}
+export interface AskLogRow {
+  createdAt: string;
+  question: string;
+  hits: string; // JSON 字串
+  /**
+   * answered = 正常回答；not_found = 檢索無命中直接拒答；unsure = 生成後引用檢查
+   * 不通過而降級（設計 §7.4）；error = 模型調用失敗。
+   */
+  mode: 'answered' | 'not_found' | 'unsure' | 'error';
+  latencyMs?: number | null;
+  promptTokens?: number | null;
+  completionTokens?: number | null;
+}
+export interface StoreStats {
+  dbPath: string;
+  schemaVersion: number;
+  vecEnabled: boolean;
+  chapters: number;
+  passages: number;
+  chunks: number;
+  embeddings: number;
+  ftsRows: number;
+}
+
+/** 產品元信息（/api/meta、/about 用）。M4 之前 persons/allusions/quotes/timeline 為 0。 */
+export interface MetaCounts {
+  chapters: number;
+  passages: number;
+  chunks: number;
+  persons: number;
+  allusions: number;
+  quotes: number;
+  timeline: number;
+  notes: number;
+  plainFilled: number;
+  plainReviewed: number;
+  notesReviewed: number;
+  asks: number;
+}
+
+/**
+ * 契約 §2.2 的 Store 介面。
+ * 放在 types.ts 是為了讓 `@yanyi/storage/types` 也能匯出（tools/import/build.ts 這樣 import），
+ * index.ts 會再原樣 re-export，兩個入口拿到的是同一個型別。
+ */
+export interface Store {
+  readonly db: Database.Database;
+  readonly dbPath: string;
+  readonly vecEnabled: boolean;
+
+  close(): void;
+  transaction<T>(fn: () => T): T;
+  migrate(): { version: number; applied: string[] };
+
+  // 寫入
+  upsertChapters(rows: ChapterRow[]): void;
+  upsertPassages(rows: PassageRow[]): void;
+  replaceNotes(passageId: string, notes: NoteRow[]): void;
+  upsertChunks(rows: ChunkRow[]): number;
+  upsertEmbeddings(rows: EmbeddingRow[]): number;
+  /** chunkId -> hash，供建庫時跳過已算過的塊 */
+  existingEmbeddingHashes(model: string): Map<string, string>;
+  /** 重建 FTS：先 DELETE FROM chunks_fts，再批量 insert，最後 optimize；返回寫入行數 */
+  rebuildFts(): number;
+  /** 清空 chunks（含級聯 embeddings）；傳 chapterNos 只清這些回 */
+  clearChunks(chapterNos?: number[]): void;
+
+  // 讀取（M3 會用）
+  listChapters(): ChapterRow[];
+  /** 目錄頁：每回的段數與塊數（M3 追加） */
+  listChapterSummaries(): ChapterSummaryRow[];
+  getChapter(no: number): { chapter: ChapterRow; passages: PassageRow[] } | null;
+  getPassage(id: string): PassageRow | null;
+  /** 某段的夾注（依 word 排序；M3 追加） */
+  listNotes(passageId: string): NoteRow[];
+
+  // 檢索（M2 用；M1 驗收要能自測）
+  searchFts(
+    query: string,
+    opts?: { limit?: number; kind?: ChunkKind; chapterFrom?: number; chapterTo?: number },
+  ): SearchHitRow[];
+  knn(vec: Float32Array, opts?: { limit?: number; kind?: ChunkKind }): KnnHitRow[];
+  getChunks(ids: string[]): ChunkBrief[];
+
+  // 設定與統計
+  getSetting(key: string): string | null;
+  setSetting(key: string, value: string): void;
+  stats(): StoreStats;
+  /** 產品元信息計數（/api/meta） */
+  metaCounts(): MetaCounts;
+  logAsk(row: AskLogRow): void;
+}

@@ -1,0 +1,240 @@
+/**
+ * 語義元件類（設計系統 §7–§8）：只放「用工具類寫起來很囉唆」或需要 keyframes 的部分。
+ * 顏色一律引用 token，不與組件內的決定重複。
+ */
+@layer components {
+  /* §8.1 雙線框卡片：外線 + 內縮 3px 的紙色內框 */
+  .paper-card {
+    background-color: var(--color-paper-50);
+    border-radius: var(--radius-xs);
+  }
+
+  .paper-card--framed {
+    box-shadow:
+      inset 0 0 0 3px var(--color-paper-100),
+      inset 0 0 0 4px var(--color-line-500),
+      var(--shadow-e2);
+  }
+
+  .paper-card--plain {
+    border: 1px solid var(--color-line-300);
+  }
+
+  .paper-card--inset {
+    background-color: var(--color-paper-100);
+    border: 0;
+  }
+
+  /* §8.2 印章 */
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-seal-600);
+    color: var(--color-paper-50);
+    font-family: var(--font-kai);
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    border-radius: var(--radius-xs);
+  }
+
+  /* 金色細分隔線 */
+  .gold-rule {
+    height: 1px;
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-gold-500) 70%, transparent),
+      transparent
+    );
+  }
+
+  /* §8.4 界行：僅閱讀區背景裝飾，透明度 ≤0.1 */
+  .ruled-paper {
+    background-image: repeating-linear-gradient(90deg, rgba(140, 110, 60, 0.08) 0 1px, transparent 1px 32px);
+  }
+
+  [data-theme='dark'] .ruled-paper {
+    background-image: none;
+  }
+
+  /* 左側金色細線（收錄範圍說明、頁腳落款） */
+  .gold-edge-left {
+    border-left: 3px solid var(--color-gold-500);
+  }
+
+  /* §8.5 引文塊 */
+  .quote-block {
+    border-left: 3px solid var(--color-gold-500);
+    background-color: color-mix(in srgb, var(--color-gold-300) 25%, transparent);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-serif);
+  }
+
+  /* §8.6 命中高亮 */
+  .mark-hit {
+    background-color: color-mix(in srgb, var(--color-gold-300) 60%, transparent);
+    color: var(--color-ink-900);
+    border-radius: var(--radius-xs);
+    padding-inline: 0.125rem;
+  }
+
+  /* §7.4 定位閃爍：只動 background-color */
+  .flash {
+    animation: flash-bg 1200ms var(--ease-out-paper) 1;
+  }
+
+  @keyframes flash-bg {
+    from {
+      background-color: rgba(201, 163, 92, 0.55);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flash {
+      animation: none;
+      outline: 2px solid var(--color-gold-500);
+      outline-offset: -2px;
+    }
+  }
+
+  /* 流式輸出尾端游標（§7.6） */
+  .stream-caret {
+    display: inline-block;
+    width: 6px;
+    height: 1em;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    background-color: var(--color-seal-600);
+    animation: caret-blink 1s steps(2, start) infinite;
+  }
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stream-caret {
+      animation: none;
+      width: auto;
+      background-color: transparent;
+    }
+
+    .stream-caret::after {
+      content: '…';
+      color: var(--color-ink-500);
+    }
+  }
+
+  /* §7.6 ScoreBar 條形 */
+  .score-track {
+    height: 6px;
+    background-color: var(--color-paper-200);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    background-color: color-mix(in srgb, var(--color-seal-600) 70%, transparent);
+    border-radius: 999px;
+    transition: width var(--dur-base) var(--ease-out-paper);
+  }
+
+  /* 摺頁小標籤（夹注、白話標籤） */
+  .tag-fold {
+    font-family: var(--font-kai);
+    letter-spacing: 0.08em;
+  }
+
+  /* 非標準檔位（Tailwind 沒有 220ms 與 em 行寬檔）：一律走 token，避免組件裡寫任意值 */
+  .dur-fast {
+    transition-duration: var(--dur-fast);
+  }
+
+  .dur-base {
+    transition-duration: var(--dur-base);
+  }
+
+  .dur-slow {
+    transition-duration: var(--dur-slow);
+  }
+
+  .press:active {
+    transform: scale(0.99);
+  }
+
+  /* 行長（§4.2）：原文與回答 35–40 全角字、界面文字更寬 */
+  .measure-text {
+    max-width: 38em;
+  }
+
+  .measure-ui {
+    max-width: 46em;
+  }
+
+  .measure-pop {
+    max-width: 16em;
+  }
+
+  /* 使用者氣泡：不超過對話欄的 80%（相對寬度沒有對應的 Tailwind 檔位） */
+  .measure-bubble {
+    max-width: 80%;
+  }
+
+  /* 移動端導覽抽屜：窄機不佔滿整屏，留出可點關閉的遮罩區 */
+  .drawer-panel {
+    max-width: 85vw;
+  }
+
+  /* 原文頁左欄目錄：自己滾動，不讓 120 回把整頁撐長 */
+  .catalog-scroll {
+    max-height: 70vh;
+  }
+
+  /* 目錄整欄黏在 header 下方；窄機（上下堆疊）不黏，避免蓋住正文 */
+  @media (min-width: 1024px) {
+    .catalog-sticky {
+      position: sticky;
+      top: calc(var(--site-header-h) + 0.75rem);
+      align-self: flex-start;
+    }
+  }
+
+  /* 原文頁工具列黏在站點 header 下方；高度由 SiteHeader 用 ResizeObserver 寫進 --site-header-h */
+  .toolbar-sticky {
+    top: var(--site-header-h);
+  }
+
+  .tracking-kai {
+    letter-spacing: 0.08em;
+  }
+
+  .tracking-seal {
+    letter-spacing: 0.15em;
+  }
+
+  /* 觸控目標 ≥44×44（§7.3） */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* 內容區淡入（§11 頁面切換 220ms） */
+  .page-fade {
+    animation: page-fade-in var(--dur-base) var(--ease-out-paper) 1;
+  }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
