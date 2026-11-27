@@ -35,6 +35,8 @@ export interface FtsHit {
   chunkId: string;
   score: number;
   rank: number; // 0 起
+  /** storage 標記的稀有詞錨點（全庫只有極少數塊含這個詞） */
+  anchor?: boolean;
 }
 export interface KnnHit {
   chunkId: string;
@@ -166,7 +168,16 @@ export interface FusedHit {
   score: number;
   bm25Rank: number | null;
   vecRank: number | null;
+  anchor?: boolean;
 }
+
+/**
+ * 稀有詞錨點的額外加分：等於「憑空多一路把它排在第 0 名」。
+ * 動機（2026-11-26 真機實測）：「諸葛亮的出師表寫了什麼？」含表文的 `c091-p011#0` 只被 FTS 一路命中，
+ * 而其他塊同時被兩路命中（1/62+1/83 > 1/61），RRF 會把它壓到第 5–8 名；模型看到 8 塊、
+ * 表文在最後時就回「資料裡沒找到出師表的內容」。把稀有詞錨點補成 rank-0 分數後它會排到最前。
+ */
+export const ANCHOR_BONUS = rrfContribution(0);
 
 /** RRF 融合（設計 §7.2 第 3 條）：同一塊在多路命中就累加分數。 */
 export function fuseRoutes(fts: FtsHit[], knn: KnnHit[]): FusedHit[] {
@@ -182,6 +193,10 @@ export function fuseRoutes(fts: FtsHit[], knn: KnnHit[]): FusedHit[] {
     const row = touch(hit.chunkId);
     row.bm25Rank = hit.rank;
     row.score += rrfContribution(hit.rank);
+    if (hit.anchor === true) {
+      row.anchor = true;
+      row.score += ANCHOR_BONUS;
+    }
   }
   for (const hit of knn) {
     const row = touch(hit.chunkId);

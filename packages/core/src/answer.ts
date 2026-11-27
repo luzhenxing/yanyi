@@ -17,7 +17,7 @@
 import type { ChatMessage, ChatUsage } from './llm.ts';
 import { ChatError, ChatTimeoutError, chatStream } from './llm.ts';
 import type { PromptDiagnostics, PromptSource } from './prompt.ts';
-import { NO_DATA_PHRASE, buildPrompt } from './prompt.ts';
+import { DECLINE_PHRASES, buildPrompt } from './prompt.ts';
 import type { ChunkKind, SearchHit, SearchResult, SearchStore } from './search.ts';
 import { DEFAULT_TOP_N, search } from './search.ts';
 import type { EmbedOptions } from './embed.ts';
@@ -306,8 +306,9 @@ const DECLINE_PREFIX_CHARS = 60;
  */
 export function looksLikeDecline(text: string, citation: CitationCheck): boolean {
   const trimmed = text.trim();
-  if (!trimmed.includes(NO_DATA_PHRASE)) return false;
-  if (trimmed.indexOf(NO_DATA_PHRASE) > DECLINE_PREFIX_CHARS) return false;
+  const hit = DECLINE_PHRASES.map((phrase) => trimmed.indexOf(phrase)).filter((index) => index >= 0);
+  if (hit.length === 0) return false;
+  if (Math.min(...hit) > DECLINE_PREFIX_CHARS) return false;
   if (citation.quotes.length > 0) return false;
   return true;
 }

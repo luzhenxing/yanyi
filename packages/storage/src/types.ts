@@ -61,6 +61,8 @@ export interface SearchHitRow {
   chunkId: string;
   score: number; // bm25 分數（越小越相關）或 like 命中時的合成分
   rank: number; // 0 起的名次，供 RRF 用
+  /** 稀有詞錨點：全庫只有 ≤5 塊含這個檢索詞（例：「出師表」），融合時加一次 rank-0 分 */
+  anchor?: boolean;
 }
 export interface KnnHitRow {
   chunkId: string;

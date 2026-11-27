@@ -68,6 +68,25 @@ export const DEFAULT_MAX_HISTORY_TOKENS = 1000;
 export const DEFAULT_MAX_TURNS = 6;
 /** 拒答／不確定片語；answer.ts 靠它判斷模型是否真的答不了（設計 §7.3 第 3 條） */
 export const NO_DATA_PHRASE = '資料裡沒找到';
+/**
+ * 判「模型自己說答不了」時接受的同義說法（answer.ts 的 looksLikeDecline）。
+ * 實測模型不會一字不改地照抄提示詞：庫外題（例「木牛流馬的機械原理」）它會寫
+ * 「資料裡**沒有記載**…」再補充手上的相關內容，只看 NO_DATA_PHRASE 就會漏判成 answered。
+ * 系統提示詞仍只要求 NO_DATA_PHRASE 這一種寫法，這裡只是判定側的容錯。
+ */
+export const DECLINE_PHRASES: readonly string[] = [
+  NO_DATA_PHRASE,
+  '資料裡沒有',
+  '資料中沒有',
+  '資料裡沒提到',
+  '資料中沒提到',
+  '資料裡沒記載',
+  '資料沒有記載',
+  '資料裡查不到',
+  '原文沒有',
+  '書中沒有',
+  '沒有記載',
+];
 
 const KIND_LABEL: Record<string, string> = {
   passage: '原文',

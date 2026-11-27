@@ -374,6 +374,29 @@ describe('answer：answerStream', () => {
     assert.equal(looksLikeDecline(`${'他義重如山。'.repeat(14)}${NO_DATA_PHRASE}更多細節。`, empty), false);
     // ⑤ 根本沒那句話
     assert.equal(looksLikeDecline('關羽重義輕利（第26回）。', empty), false);
+
+    // 模型不會一字不改地照抄提示詞：庫外題常寫「資料裡沒有記載…」再補手上的相關內容。
+    // 2026-11-27 評估集實測：o02「諸葛亮的木牛流馬用的是什麼機械原理？」就是這樣漏判成 answered。
+    assert.equal(
+      looksLikeDecline(
+        '資料裡沒有記載木牛流馬的機械原理，只寫到造法尺寸與外形描述，如方腹曲脛、一腹四足、舌著於腹（第102回）。',
+        empty,
+      ),
+      true,
+    );
+    assert.equal(looksLikeDecline('資料中沒有提到關羽的生日（可改問他的字號）。', empty), true);
+    // 但同義說法若出現在中段、或有逐字引文，仍不算拒答（維持既有的三個條件）
+    assert.equal(looksLikeDecline(`${'他義重如山。'.repeat(14)}書中沒有更多記載。`, empty), false);
+    assert.equal(
+      looksLikeDecline('資料裡沒有記載機械原理，但第102回寫著「舌著於腹」。', {
+        ok: true,
+        chapterRefs: [102],
+        badChapterRefs: [],
+        quotes: ['舌著於腹'],
+        badQuotes: [],
+      }),
+      false,
+    );
   });
 
   it('模型一個字都沒回（推理吃光 max_tokens）：報 empty_answer，不假裝 answered', async () => {

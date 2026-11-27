@@ -2,7 +2,7 @@
 
 《三國演義》知識庫 —— 帶出處的問答 + 原文閱讀 + 人物典故索引。
 
-**當前狀態：M6 打磨已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；30 題驗收集五項指標全部達標（檢索 100% / 出處 100% / 庫外拒答 100% / 回答質量 100% / 引用檢查 100%，見 `docs/eval-log.md`）。M6 做了性能（首屏 JS 553 KB → 67 KB gzip）、四斷點響應式（20 組走查 0 橫向滾動）、鍵盤與播報無障礙、視覺走查（抓到 2 個真缺陷）、部署（`pnpm build && pnpm start` 單進程同時提供 API 與前端 + `pnpm backup` 線上備份），見 `docs/m6-verification.md`。**尚未做**：白話生成管線（設計 §6.2）——目前 120 回只有原文，白話開關因此沒有內容可顯示（已約定排在 M7）。各里程碑驗收見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`、`docs/m5-verification.md`、`docs/m6-verification.md`。
+**當前狀態：M6 打磨已完成**（2026-11-26）。原文 120 回可讀可搜、可問可查（回答一律帶出處、檢索不到就拒答）、30 位人物 / 30 則典故 / 12 句名句 / 24 條年表已上線並接入檢索；30 題驗收集五項指標全部達標（檢索 100% / 出處 100% / 庫外拒答 100% / 回答質量 95% / 引用檢查 100%，見 `docs/eval-log.md`）。M6 做了性能（首屏 JS 553 KB → 67 KB gzip）、四斷點響應式（20 組走查 0 橫向滾動）、鍵盤與播報無障礙、視覺走查（抓到 2 個真缺陷）、部署（`pnpm build && pnpm start` 單進程同時提供 API 與前端 + `pnpm backup` 線上備份），見 `docs/m6-verification.md`。（2026-11-27 補記：修掉使用者回報的「問出師表相關內容都回『資料裡沒找到』」——自然問句改為抽詞檢索、新增稀有詞錨定與專名直達，排序修正後表文回到第 1 名、模型逐句引用並標回號；根因、修法與已知限制見 `docs/data-notes.md` §5.3。）**尚未做**：白話生成管線（設計 §6.2）——目前 120 回只有原文，白話開關因此沒有內容可顯示（已約定排在 M7）。各里程碑驗收見 `docs/m1-contracts.md`、`docs/m2-verification.md`、`docs/m3-verification.md`、`docs/m4-verification.md`、`docs/m5-verification.md`、`docs/m6-verification.md`。
 
 ## 現在有什麼
 

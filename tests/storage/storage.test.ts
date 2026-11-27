@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { openStore } from '../../packages/storage/src/index.ts';
 import { SCHEMA_VERSION } from '../../packages/storage/src/sqlite/schema.ts';
+import { queryTerms, queryWords } from '../../packages/storage/src/sqlite/search.ts';
 import type {
   ChapterRow,
   ChunkRow,
@@ -246,6 +247,131 @@ test('searchFts：長查詢走 MATCH，短查詢走 LIKE 兜底，空查詢回 [
   }
 });
 
+test('searchFts：自然問句會抽詞，不再整句當片語（出師表回歸）', () => {
+  const store = freshStore();
+  try {
+    store.upsertChapters([chapter(91)]);
+    store.upsertPassages([
+      passage(
+        'c091-p011',
+        91,
+        11,
+        '大會官僚，孔明出班，上《出師表》一道。表曰：臣亮言：先帝創業未半，而中道崩殂。',
+      ),
+      passage('c091-p012', 91, 12, '孔明受詔，班師回成都。'),
+    ]);
+    store.upsertChunks([
+      chunk(
+        'c091-p011#0',
+        'c091-p011',
+        91,
+        0,
+        '第91回 · 第九十一回　祭瀘水漢相班師　伐中原武侯上表 · 第11段\n大會官僚，孔明出班，上《出師表》一道。表曰：臣亮言：先帝創業未半，而中道崩殂。',
+      ),
+      chunk(
+        'c091-p012#0',
+        'c091-p012',
+        91,
+        0,
+        '第91回 · 第九十一回　祭瀘水漢相班師　伐中原武侯上表 · 第12段\n孔明受詔，班師回成都。',
+      ),
+    ]);
+    store.rebuildFts();
+
+    // 這是以前的真實缺陷：整句「出師表寫了什麼」不在原文裡，MATCH 必 0 命中 → FTS 這一路全廢
+    const natural = store.searchFts('出師表寫了什麼');
+    assert.ok(natural.length >= 1, '自然問句應抽詞後命中');
+    assert.equal(natural[0]?.chunkId, 'c091-p011#0');
+
+    // 抽出來的詞不該包含「什麼」「寫」這類虛詞
+    const terms = queryTerms('出師表寫了什麼');
+    assert.deepEqual(terms, ['出師表']);
+    assert.deepEqual(queryTerms('《》　'), []);
+  } finally {
+    store.close();
+  }
+});
+
+test('searchFts：問題點名的人物／典故，本人那塊排最前（即使 BM25 會把他擠掉）', () => {
+  const store = freshStore();
+  try {
+    store.upsertChapters([chapter(36)]);
+    store.upsertPassages([passage('c036-p020', 36, 20, '此人乃瑯琊陽都人，複姓諸葛，名亮，字孔明。')]);
+    store.replaceIndexData({
+      persons: [
+        {
+          id: 'p-zhugeliang',
+          name: '諸葛亮',
+          nameS: '诸葛亮',
+          zi: '孔明',
+          alias: '臥龍',
+          camp: '蜀',
+          firstChapter: 36,
+          lastChapter: 120,
+          summary: '蜀漢丞相。',
+          deeds: [],
+          reviewed: 0,
+        },
+        {
+          id: 'p-lusu',
+          name: '魯肅',
+          nameS: '鲁肃',
+          zi: '子敬',
+          alias: null,
+          camp: '吳',
+          firstChapter: 29,
+          lastChapter: 67,
+          summary: '東吳都督。',
+          deeds: [],
+          reviewed: 0,
+        },
+      ],
+      relations: [],
+      personPassages: [],
+      allusions: [],
+      quotes: [],
+      timeline: [],
+    });
+    store.upsertChunks([
+      // 兩張人物卡都含「別稱：」欄位，BM25 會互相稀釋——這正是實測時本人被擠出前 30 的原因
+      {
+        ...chunk(
+          'person:p-zhugeliang#0',
+          'c036-p020',
+          36,
+          0,
+          '人物 · 諸葛亮（字孔明）\n蜀 · 第36–120回\n別稱：臥龍\n蜀漢丞相。',
+          'person',
+        ),
+        refId: 'p-zhugeliang',
+      },
+      {
+        ...chunk(
+          'person:p-lusu#0',
+          'c036-p020',
+          36,
+          0,
+          '人物 · 魯肅（字子敬）\n吳 · 第29–67回\n別稱：\n東吳都督。',
+          'person',
+        ),
+        refId: 'p-lusu',
+      },
+      chunk('c036-p020#0', 'c036-p020', 36, 0, '第36回 · 第20段\n此人乃瑯琊陽都人，複姓諸葛，名亮，字孔明。'),
+    ]);
+    store.rebuildFts();
+
+    const hits = store.searchFts('諸葛亮的字和別稱是什麼');
+    assert.equal(hits[0]?.chunkId, 'person:p-zhugeliang#0', '點名的本人應排第一');
+    // 別稱／字號是每張卡都有的欄位詞，不該當檢索詞
+    assert.ok(!queryTerms('諸葛亮的字和別稱是什麼').includes('別稱'));
+    // 沒點名時不該硬塞任何人物卡
+    const other = store.searchFts('宴桃園豪傑');
+    assert.deepEqual(other, []);
+  } finally {
+    store.close();
+  }
+});
+
 test('searchFts：kind / chapterFrom / chapterTo / limit 過濾生效', () => {
   const store = freshStore();
   try {
@@ -470,5 +596,62 @@ test('openStore：父目錄不存在時自動建立，關庫後檔案仍在', ()
     again.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('queryTerms／queryWords：簡繁停用詞都剔除，且錨點候選不吃 3-gram 碎片', () => {
+  // 使用者實機用的是簡體問法。停用詞表若只寫繁體「什麼」，「什么」會留下當檢索詞，
+  // 整串「诸葛亮出师表」又會被當成一個 6 字詞 → 真實命中率下降（2026-11-27 實測）。
+  const simplified = queryTerms('诸葛亮出师表写了什么');
+  assert.ok(simplified.includes('出师表'), '簡體問句也要抽得出「出师表」');
+  assert.ok(!simplified.includes('什么'), '簡體虛詞「什么」不該當檢索詞');
+  assert.deepEqual(queryTerms('諸葛亮出師表寫了什麼', ['諸葛亮']).includes('出師表'), true);
+
+  // 錨點候選只認「像詞的」：3-gram 碎片在語料裡同樣罕見（官渡之 4 塊、戰曹操 1 塊），
+  // 拿它當錨點會把無關的塊頂到最前，是評估集一度掉到檢索 95%／質量 80% 的原因。
+  const words = queryWords('官渡之戰曹操劫了袁紹的糧草之後，戰果如何？');
+  for (const fragment of ['官渡之', '戰曹操', '糧草之', '後戰果']) {
+    assert.ok(!words.includes(fragment), `碎片不該當錨點候選：${fragment}`);
+  }
+  // 扣掉專名後的殘餘詞仍要是候選（「諸葛亮出師表」→ 出師表）
+  assert.ok(queryWords('諸葛亮出師表寫了什麼', ['諸葛亮']).includes('出師表'));
+});
+
+test('searchFts：稀有詞錨點仍受 kind／chapterFrom／chapterTo／limit 限制', () => {
+  const store = freshStore();
+  try {
+    store.upsertChapters([chapter(1), chapter(2)]);
+    store.upsertPassages([
+      passage('c001-p001', 1, 1, '第一回　宴桃園豪傑三結義　斬黃巾英雄首立功。空城計之事。'),
+      passage('c002-p001', 2, 1, '第二回　張翼德怒鞭督郵　何國舅謀誅宦豎。司馬徽談及空城計。'),
+    ]);
+    store.upsertChunks([
+      // 同一個錨點詞在兩塊裡的位置不同：排在**越前面**的塊越優先（相對位置升序）
+      chunk('c001-p001#0', 'c001-p001', 1, 0, '第1回 · 第1段\n空城計之事，見於此回開頭。宴桃園豪傑三結義。'),
+      chunk(
+        'c002-p001#0',
+        'c002-p001',
+        2,
+        0,
+        '第2回 · 第1段\n張翼德怒鞭督郵。何國舅謀誅宦豎。司馬徽談及空城計。',
+      ),
+    ]);
+    store.rebuildFts();
+
+    // 錨點詞（全庫僅 2 塊含「空城計」）會排最前
+    const all = store.searchFts('空城計是怎麼回事', { limit: 10 });
+    assert.equal(all[0]?.chunkId, 'c001-p001#0');
+
+    // 但章節範圍、kind 與 limit 都不能被錨點繞過（回歸：錨點曾完全忽略這些條件）
+    const scoped = store.searchFts('空城計是怎麼回事', { chapterFrom: 2, limit: 10 });
+    assert.deepEqual(
+      scoped.map((hit) => hit.chunkId),
+      ['c002-p001#0'],
+    );
+    assert.equal(store.searchFts('空城計是怎麼回事', { chapterTo: 1, limit: 10 }).length, 1);
+    assert.equal(store.searchFts('空城計是怎麼回事', { kind: 'allusion', limit: 10 }).length, 0);
+    assert.equal(store.searchFts('空城計是怎麼回事', { limit: 1 }).length, 1);
+  } finally {
+    store.close();
   }
 });
