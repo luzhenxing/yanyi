@@ -255,6 +255,11 @@ export interface Store {
   getPassage(id: string): PassageRow | null;
   /** 某段的夾注（依 word 排序；M3 追加） */
   listNotes(passageId: string): NoteRow[];
+  /**
+   * 依「詞 → 是否已人工審定」更新既有夾注的 reviewed 旗標（不改釋義；設計 §6.3 追加）。
+   * 回傳被更新的列數。
+   */
+  syncNotesReviewed(words: string[], reviewed: boolean): number;
 
   // M7 白话（设计 §6.2；只写 plain 两栏）
   listPlainTargets(opts?: {

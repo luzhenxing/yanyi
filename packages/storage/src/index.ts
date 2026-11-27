@@ -31,7 +31,11 @@ import {
   listChapters as readChapters,
   prunePassages as runPrunePassages,
 } from './sqlite/passages.ts';
-import { listNotes as readNotes, replaceNotes as writeNotes } from './sqlite/notes.ts';
+import {
+  listNotes as readNotes,
+  replaceNotes as writeNotes,
+  syncNotesReviewed as syncReviewed,
+} from './sqlite/notes.ts';
 import { listPlainTargets as readPlainTargets, savePlainRows as writePlainRows } from './sqlite/plain.ts';
 import {
   clearChunks as runClearChunks,
@@ -242,6 +246,10 @@ export function openStore(opts: OpenStoreOptions): Store {
 
       listNotes(passageId: string): NoteRow[] {
         return readNotes(db, passageId);
+      },
+
+      syncNotesReviewed(words: string[], reviewed: boolean): number {
+        return inTransaction(db, () => syncReviewed(db, words, reviewed));
       },
 
       listPlainTargets(opts = {}) {

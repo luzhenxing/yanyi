@@ -52,3 +52,17 @@ export function listNotes(db: Database.Database, passageId: string): NoteRow[] {
     passageId,
   ).map(mapNote);
 }
+
+/**
+ * 依「詞 → 是否已人工審定」更新既有夾注的 reviewed 旗標（不動釋義、不調模型）。
+ * 用途：人工審完 glossary.yaml 的某個詞後，把它改成 reviewed: true，再跑一次同步即可。
+ */
+export function syncNotesReviewed(db: Database.Database, words: string[], reviewed: boolean): number {
+  if (words.length === 0) return 0;
+  const stmt = db.prepare(`UPDATE notes SET reviewed = ? WHERE word = ?`);
+  let changed = 0;
+  for (const word of words) {
+    changed += stmt.run(reviewed ? 1 : 0, word).changes;
+  }
+  return changed;
+}

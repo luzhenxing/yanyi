@@ -25,6 +25,7 @@
     "import:build": "node --env-file-if-exists=.env tools/import/build.ts",
     "import:seeds": "node --env-file-if-exists=.env tools/import/seeds.ts",
     "import:plain": "node --env-file-if-exists=.env tools/import/plain.ts",
+    "import:notes": "node --env-file-if-exists=.env tools/import/notes.ts",
     "import:export": "node --env-file-if-exists=.env tools/import/export.ts",
     "db:stats": "node --env-file-if-exists=.env tools/db-stats.ts",
     "plain:stats": "node --env-file-if-exists=.env tools/plain-stats.ts",

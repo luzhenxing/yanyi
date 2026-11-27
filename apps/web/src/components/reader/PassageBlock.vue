@@ -30,8 +30,11 @@ interface Segment {
 const segments = computed<Segment[]>(() => {
   const text = props.passage.text;
   const anchors: { word: string; kind: 'note' | 'hit'; note?: ReaderNote }[] = [];
-  for (const note of props.passage.notes) {
-    if (note.word !== '') anchors.push({ word: note.word, kind: 'note', note });
+  // 「夾註」關掉時正文要回到乾淨的原文（夾注詞不標記、下方清單也不顯示）——兩者由同一個開關控制。
+  if (props.showNotes) {
+    for (const note of props.passage.notes) {
+      if (note.word !== '') anchors.push({ word: note.word, kind: 'note', note });
+    }
   }
   for (const term of props.terms) {
     if (term.length >= 2 && !anchors.some((anchor) => anchor.word === term)) {

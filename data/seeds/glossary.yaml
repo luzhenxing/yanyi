@@ -1,0 +1,590 @@
+# 夾注詞表（人工維護；設計 §6.3）
+#
+# 這是「同一詞全書釋義一致」的唯一來源：tools/import/notes.ts 生成夾注時，
+# 命中本表的詞一律採用本表的拼音與釋義，並標 reviewed: 1（人工維護 = 已審）。
+# 未命中的詞由模型生成、標 reviewed: 0，並寫進 data/exports/review-notes.txt 待審；
+# 人工覺得某詞該長期一致，就把它補進這個檔案。
+#
+# 範圍：生僻字、官名、地名、部族、兵器、刑罰、禮儀、名物。
+# 不收人物姓名與字號（那是人物頁的範圍），也不收現代出版社的注釋文字（版權）。
+version: 1
+updated: '2026-11-27'
+entries:
+  # ---- 官名 ----
+  - word: 丞相
+    pinyin: chéngxiàng
+    kind: 官名
+    meaning: 百官之長，輔佐皇帝總理朝政。
+  - word: 司徒
+    pinyin: sītú
+    kind: 官名
+    meaning: 三公之一，掌教化與民政。
+  - word: 司空
+    pinyin: sīkōng
+    kind: 官名
+    meaning: 三公之一，掌水土營建。
+  - word: 太尉
+    pinyin: tàiwèi
+    kind: 官名
+    meaning: 三公之一，掌全國軍事。
+  - word: 太傅
+    pinyin: tàifù
+    kind: 官名
+    meaning: 皇帝的老師，位在三公之上，東漢多以錄尚書事掌實權。
+  - word: 太師
+    pinyin: tàishī
+    kind: 官名
+    meaning: 三公之上的尊號，多為加封。
+  - word: 大將軍
+    pinyin: dàjiāngjūn
+    kind: 官名
+    meaning: 武官最高位，常統領全國兵馬。
+  - word: 驃騎將軍
+    pinyin: piàoqíjiāngjūn
+    kind: 官名
+    meaning: 高階將軍名號，位比三公。
+  - word: 車騎將軍
+    pinyin: chēqíjiāngjūn
+    kind: 官名
+    meaning: 高階將軍名號，位次於驃騎將軍。
+  - word: 尚書令
+    pinyin: shàngshūlìng
+    kind: 官名
+    meaning: 尚書台的長官，總管章奏文書，東漢以後權任漸重。
+  - word: 尚書
+    pinyin: shàngshū
+    kind: 官名
+    meaning: 尚書台的官員，掌文書章奏。
+  - word: 中常侍
+    pinyin: zhōngchángshì
+    kind: 官名
+    meaning: 皇帝身邊的近侍，東漢後期多由宦官擔任並掌實權。
+  - word: 侍中
+    pinyin: shìzhōng
+    kind: 官名
+    meaning: 皇帝近臣，掌顧問應對。
+  - word: 中郎將
+    pinyin: zhōnglángjiàng
+    kind: 官名
+    meaning: 統領禁軍或領兵出征的武官。
+  - word: 校尉
+    pinyin: xiàowèi
+    kind: 官名
+    meaning: 次於將軍的武官。
+  - word: 都尉
+    pinyin: dūwèi
+    kind: 官名
+    meaning: 武官名號，秦漢時為郡中掌軍之官。
+  - word: 執金吾
+    pinyin: zhíjīnwú
+    kind: 官名
+    meaning: 掌京城警衛與巡邏的武官。
+  - word: 刺史
+    pinyin: cìshǐ
+    kind: 官名
+    meaning: 一州的長官，掌監察與軍政。
+  - word: 州牧
+    pinyin: zhōumù
+    kind: 官名
+    meaning: 一州的軍政長官，位在刺史之上。
+  - word: 太守
+    pinyin: tàishǒu
+    kind: 官名
+    meaning: 一郡的長官。
+  - word: 郡守
+    pinyin: jùnshǒu
+    kind: 官名
+    meaning: 一郡的長官，東漢後多稱太守。
+  - word: 御史
+    pinyin: yùshǐ
+    kind: 官名
+    meaning: 掌糾察彈劾的官員。
+  - word: 廷尉
+    pinyin: tíngwèi
+    kind: 官名
+    meaning: 掌刑獄審判的官員。
+  - word: 議郎
+    pinyin: yìláng
+    kind: 官名
+    meaning: 掌顧問應對的郎官。
+  - word: 長史
+    pinyin: zhǎngshǐ
+    kind: 官名
+    meaning: 幕府或王府中屬官之長。
+  - word: 主簿
+    pinyin: zhǔbù
+    kind: 官名
+    meaning: 掌文書簿冊的屬官。
+  - word: 參軍
+    pinyin: cānjūn
+    kind: 官名
+    meaning: 軍府幕僚，參議軍務。
+  - word: 別駕
+    pinyin: biéjià
+    kind: 官名
+    meaning: 刺史的佐吏，隨刺史出巡時另乘一車，故名。
+  - word: 從事
+    pinyin: cóngshì
+    kind: 官名
+    meaning: 州府中的佐吏。
+  - word: 司馬
+    pinyin: sīmǎ
+    kind: 官名
+    meaning: 掌軍事的屬官；亦為姓氏。
+  - word: 黃門
+    pinyin: huángmén
+    kind: 官名
+    meaning: 宮禁中的官署與官職，多為皇帝近侍。
+  - word: 太醫
+    pinyin: tàiyī
+    kind: 官名
+    meaning: 宮中的醫官。
+  - word: 節鉞
+    pinyin: jiéyuè
+    kind: 名物
+    meaning: 皇帝授予臣下的符節與斧鉞，代表專征之權。
+  # ---- 地名與州郡 ----
+  - word: 中原
+    pinyin: zhōngyuán
+    kind: 地名
+    meaning: 黃河中下游一帶，泛指天下的中心地區。
+  - word: 江東
+    pinyin: jiāngdōng
+    kind: 地名
+    meaning: 長江下游南岸一帶，孫吳的根據地。
+  - word: 關中
+    pinyin: guānzhōng
+    kind: 地名
+    meaning: 函谷關以西一帶，秦與西漢的立國之地。
+  - word: 關東
+    pinyin: guāndōng
+    kind: 地名
+    meaning: 函谷關以東一帶，泛指關東諸侯的地盤。
+  - word: 三輔
+    pinyin: sānfǔ
+    kind: 地名
+    meaning: 京兆、左馮翊、右扶風三地，泛指長安周圍。
+  - word: 河北
+    pinyin: héběi
+    kind: 地名
+    meaning: 黃河以北一帶，袁紹起家的地盤。
+  - word: 河內
+    pinyin: hénèi
+    kind: 地名
+    meaning: 黃河以北、太行山以南的一郡。
+  - word: 淮南
+    pinyin: huáinán
+    kind: 地名
+    meaning: 淮河以南一帶。
+  - word: 西涼
+    pinyin: xīliáng
+    kind: 地名
+    meaning: 泛指涼州一帶，馬騰、韓遂等地盤。
+  - word: 隴西
+    pinyin: lǒngxī
+    kind: 地名
+    meaning: 隴山以西的一郡。
+  - word: 荊襄
+    pinyin: jīngxiāng
+    kind: 地名
+    meaning: 荊州與襄陽一帶。
+  - word: 司隸
+    pinyin: sīlì
+    kind: 地名
+    meaning: 司隸校尉部，轄京城周圍各郡。
+  - word: 兗州
+    pinyin: yǎnzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今山東西部與河南東北。
+  - word: 豫州
+    pinyin: yùzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今河南一帶。
+  - word: 徐州
+    pinyin: xúzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今江蘇北部與山東南部。
+  - word: 青州
+    pinyin: qīngzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今山東北部。
+  - word: 冀州
+    pinyin: jìzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今河北一帶。
+  - word: 幽州
+    pinyin: yōuzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今河北北部與遼寧一帶。
+  - word: 并州
+    pinyin: bīngzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今山西一帶。
+  - word: 雍州
+    pinyin: yōngzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今陝西、甘肅一帶。
+  - word: 涼州
+    pinyin: liángzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今甘肅一帶。
+  - word: 荊州
+    pinyin: jīngzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今湖北、湖南一帶，三國爭奪要地。
+  - word: 揚州
+    pinyin: yángzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今安徽、江蘇南部與浙江、江西一帶。
+  - word: 益州
+    pinyin: yìzhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今四川一帶，劉備的立國之地。
+  - word: 交州
+    pinyin: jiāozhōu
+    kind: 地名
+    meaning: 漢代十三州之一，約今廣東、廣西與越南北部。
+  - word: 許都
+    pinyin: xǔdū
+    kind: 地名
+    meaning: 曹操迎漢獻帝後定都的許縣，故稱許都。
+  - word: 洛陽
+    pinyin: luòyáng
+    kind: 地名
+    meaning: 東漢的都城，董卓之亂中被焚毀。
+  - word: 長安
+    pinyin: cháng'ān
+    kind: 地名
+    meaning: 西漢的都城，董卓挾獻帝西遷於此。
+  - word: 鄴城
+    pinyin: yèchéng
+    kind: 地名
+    meaning: 冀州重鎮，袁紹與後來曹操的根據地。
+  - word: 建業
+    pinyin: jiànyè
+    kind: 地名
+    meaning: 孫吳的都城，在今江蘇南京。
+  - word: 成都
+    pinyin: chéngdū
+    kind: 地名
+    meaning: 蜀漢的都城，在今四川成都。
+  - word: 漢中
+    pinyin: hànzhōng
+    kind: 地名
+    meaning: 秦嶺以南的一郡，蜀漢的北面門戶。
+  - word: 江夏
+    pinyin: jiāngxià
+    kind: 地名
+    meaning: 荊州東部的一郡，約今湖北武漢一帶。
+  - word: 江陵
+    pinyin: jiānglíng
+    kind: 地名
+    meaning: 荊州重鎮，在今湖北荊州。
+  - word: 襄陽
+    pinyin: xiāngyáng
+    kind: 地名
+    meaning: 荊州北部重鎮，在今湖北襄陽。
+  - word: 樊城
+    pinyin: fánchéng
+    kind: 地名
+    meaning: 與襄陽隔漢水相望的城，在今湖北襄陽北。
+  - word: 新野
+    pinyin: xīnyě
+    kind: 地名
+    meaning: 荊州北部小城，劉備曾屯駐於此。
+  - word: 南陽
+    pinyin: nányáng
+    kind: 地名
+    meaning: 荊州北部的一郡，諸葛亮隱居的隆中在此。
+  - word: 潁川
+    pinyin: yǐngchuān
+    kind: 地名
+    meaning: 豫州的一郡，曹操謀士多出自此郡望。
+  - word: 汝南
+    pinyin: rǔnán
+    kind: 地名
+    meaning: 豫州的一郡。
+  - word: 陳留
+    pinyin: chénliú
+    kind: 地名
+    meaning: 兗州的一郡，曹操起兵之地。
+  - word: 濮陽
+    pinyin: púyáng
+    kind: 地名
+    meaning: 兗州的一郡，曹操與呂布曾在此交戰。
+  - word: 合肥
+    pinyin: héféi
+    kind: 地名
+    meaning: 淮南重鎮，魏吳多次爭奪之地。
+  - word: 濡須
+    pinyin: rúxū
+    kind: 地名
+    meaning: 濡須口，長江北岸要塞，孫吳拒魏的前線。
+  - word: 壽春
+    pinyin: shòuchūn
+    kind: 地名
+    meaning: 淮南重鎮，在今安徽壽縣。
+  - word: 吳郡
+    pinyin: wújùn
+    kind: 地名
+    meaning: 江東的一郡，約今江蘇蘇州一帶。
+  - word: 會稽
+    pinyin: kuàijī
+    kind: 地名
+    meaning: 江東的一郡，約今浙江紹興一帶。
+  - word: 烏巢
+    pinyin: wūcháo
+    kind: 地名
+    meaning: 袁紹屯積糧草處，曹操燒烏巢而扭轉官渡之戰。
+  - word: 官渡
+    pinyin: guāndù
+    kind: 地名
+    meaning: 在今河南中牟一帶，曹操以少勝袁紹之處。
+  - word: 白馬
+    pinyin: báimǎ
+    kind: 地名
+    meaning: 白馬津一帶，在今河南滑縣東，官渡之戰前哨。
+  - word: 赤壁
+    pinyin: chìbì
+    kind: 地名
+    meaning: 長江南岸一地，孫劉聯軍破曹操之處。
+  - word: 街亭
+    pinyin: jiētíng
+    kind: 地名
+    meaning: 通往隴西的要道，馬謖失守於此。
+  - word: 祁山
+    pinyin: qíshān
+    kind: 地名
+    meaning: 在今甘肅禮縣一帶，諸葛亮北伐進出之地。
+  - word: 五丈原
+    pinyin: wǔzhàngyuán
+    kind: 地名
+    meaning: 在今陝西岐山南，諸葛亮病逝於此。
+  - word: 白帝城
+    pinyin: báidìchéng
+    kind: 地名
+    meaning: 在今重慶奉節，劉備兵敗後託孤於此。
+  - word: 麥城
+    pinyin: màichéng
+    kind: 地名
+    meaning: 荊州小城，關羽敗走被擒之處。
+  - word: 陳倉
+    pinyin: chéncāng
+    kind: 地名
+    meaning: 關中西部要地，諸葛亮二次北伐受阻於此。
+  - word: 陰平
+    pinyin: yīnpíng
+    kind: 地名
+    meaning: 隴西通往蜀地的小路，鄧艾由此偷渡滅蜀。
+  # ---- 部族與外族 ----
+  - word: 單于
+    pinyin: chányú
+    kind: 部族
+    meaning: 匈奴君長的稱號。
+  - word: 匈奴
+    pinyin: xiōngnú
+    kind: 部族
+    meaning: 北方遊牧民族，漢代屢為邊患。
+  - word: 烏桓
+    pinyin: wūhuán
+    kind: 部族
+    meaning: 北方部族，東漢末居於幽州、并州邊外。
+  - word: 鮮卑
+    pinyin: xiānbēi
+    kind: 部族
+    meaning: 北方部族，東漢末勢力漸強。
+  - word: 羌
+    pinyin: qiāng
+    kind: 部族
+    meaning: 西部的遊牧部族，屢與漢廷交戰。
+  - word: 氐
+    pinyin: dī
+    kind: 部族
+    meaning: 西部的部族，與羌並居隴右一帶。
+  - word: 南蠻
+    pinyin: nánmán
+    kind: 部族
+    meaning: 對南方各族的泛稱，諸葛亮南征即指此。
+  - word: 山越
+    pinyin: shānyuè
+    kind: 部族
+    meaning: 江東山地的部族，孫吳屢次征討。
+  # ---- 兵器、軍用名物 ----
+  - word: 戈
+    pinyin: gē
+    kind: 兵器
+    meaning: 長柄橫刃的兵器。
+  - word: 戟
+    pinyin: jǐ
+    kind: 兵器
+    meaning: 可刺可勾的長柄兵器。
+  - word: 鉞
+    pinyin: yuè
+    kind: 兵器
+    meaning: 大斧，多作儀仗或刑具。
+  - word: 旌旗
+    pinyin: jīngqí
+    kind: 名物
+    meaning: 旗幟的總稱。
+  - word: 麾
+    pinyin: huī
+    kind: 名物
+    meaning: 指揮用的旗子；「麾下」指部下。
+  - word: 麾下
+    pinyin: huīxià
+    kind: 名物
+    meaning: 部下、部屬。
+  - word: 糧草
+    pinyin: liángcǎo
+    kind: 名物
+    meaning: 軍用的糧食與草料。
+  - word: 輜重
+    pinyin: zīzhòng
+    kind: 名物
+    meaning: 隨軍的物資、行李與車輛。
+  - word: 甲胄
+    pinyin: jiǎzhòu
+    kind: 名物
+    meaning: 鎧甲與頭盔。
+  - word: 兜鍪
+    pinyin: dōumóu
+    kind: 名物
+    meaning: 作戰時戴的頭盔。
+  - word: 轅門
+    pinyin: yuánmén
+    kind: 名物
+    meaning: 軍營以車轅交叉作門，故稱。
+  - word: 旌節
+    pinyin: jīngjié
+    kind: 名物
+    meaning: 使者所持的符節與旗幟，代表奉命出使。
+  # ---- 刑罰 ----
+  - word: 髡
+    pinyin: kūn
+    kind: 刑罰
+    meaning: 剃去頭髮的刑罰。
+  - word: 笞
+    pinyin: chī
+    kind: 刑罰
+    meaning: 用鞭杖抽打的刑罰。
+  - word: 黥
+    pinyin: qíng
+    kind: 刑罰
+    meaning: 在臉上刺字塗墨的刑罰。
+  - word: 梟首
+    pinyin: xiāoshǒu
+    kind: 刑罰
+    meaning: 斬首後把頭懸掛示眾。
+  - word: 棄市
+    pinyin: qìshì
+    kind: 刑罰
+    meaning: 在鬧市處死並曝屍示眾。
+  - word: 腰斬
+    pinyin: yāozhǎn
+    kind: 刑罰
+    meaning: 把人攔腰斬斷的死刑。
+  - word: 車裂
+    pinyin: chēliè
+    kind: 刑罰
+    meaning: 以車馬拉扯肢體的酷刑，俗稱五馬分屍。
+  - word: 夷三族
+    pinyin: yísānzú
+    kind: 刑罰
+    meaning: 誅滅父族、母族、妻族的酷刑。
+  - word: 流徙
+    pinyin: liúxǐ
+    kind: 刑罰
+    meaning: 把罪犯流放到邊遠地方。
+  # ---- 禮儀與制度 ----
+  - word: 稽首
+    pinyin: qǐshǒu
+    kind: 禮儀
+    meaning: 叩頭至地的跪拜禮，最為恭敬。
+  - word: 稽顙
+    pinyin: qǐsǎng
+    kind: 禮儀
+    meaning: 以額觸地的跪拜禮，多用於居喪。
+  - word: 頓首
+    pinyin: dùnshǒu
+    kind: 禮儀
+    meaning: 以頭叩地的敬禮。
+  - word: 再拜
+    pinyin: zàibài
+    kind: 禮儀
+    meaning: 拜兩次，表示特別恭敬。
+  - word: 社稷
+    pinyin: shèjì
+    kind: 名物
+    meaning: 土神與穀神，代指國家政權。
+  - word: 神器
+    pinyin: shénqì
+    kind: 名物
+    meaning: 指帝位、國家政權。
+  - word: 玉璽
+    pinyin: yùxǐ
+    kind: 名物
+    meaning: 皇帝的玉印，傳國玉璽為帝位的象徵。
+  - word: 綬
+    pinyin: shòu
+    kind: 名物
+    meaning: 繫官印的絲帶，顏色長短代表官階。
+  - word: 詔
+    pinyin: zhào
+    kind: 名物
+    meaning: 皇帝發布的命令文書。
+  - word: 敕
+    pinyin: chì
+    kind: 名物
+    meaning: 皇帝下達的詔令。
+  - word: 上表
+    pinyin: shàngbiǎo
+    kind: 名物
+    meaning: 臣下向皇帝呈交奏章。
+  - word: 諸侯
+    pinyin: zhūhóu
+    kind: 名物
+    meaning: 分封的諸侯國君，也泛指割據一方的勢力。
+  - word: 布衣
+    pinyin: bùyī
+    kind: 名物
+    meaning: 穿布衣的平民，指沒有官職的人。
+  - word: 白身
+    pinyin: báishēn
+    kind: 名物
+    meaning: 沒有官職或功名的人。
+  - word: 黃巾
+    pinyin: huángjīn
+    kind: 名物
+    meaning: 張角領導的民變隊伍，以黃巾為標幟，故稱。
+  - word: 圖讖
+    pinyin: túchèn
+    kind: 名物
+    meaning: 預言吉凶的圖象與隱語，漢代常被用來附會天命。
+  - word: 巫蠱
+    pinyin: wūgǔ
+    kind: 名物
+    meaning: 以巫術詛咒或埋木人害人。
+  - word: 血食
+    pinyin: xuèshí
+    kind: 名物
+    meaning: 接受祭祀（祭祀用牲血，故稱）。
+  - word: 漢室
+    pinyin: hànshì
+    kind: 名物
+    meaning: 漢朝皇室。
+  - word: 出師
+    pinyin: chūshī
+    kind: 名物
+    meaning: 出兵征伐。
+  - word: 星夜
+    pinyin: xīngyè
+    kind: 字詞
+    meaning: 連夜、趁夜趕路。
+  - word: 軍令狀
+    pinyin: jūnlìngzhuàng
+    kind: 名物
+    meaning: 軍中立下的書面保證，未達成願受軍法處置。
+  - word: 彘
+    pinyin: zhì
+    kind: 字詞
+    meaning: 豬。

@@ -174,6 +174,29 @@ async function main(): Promise<void> {
     for (const r of byModel) console.log(`  向量       ${r.model} dim=${r.dim} × ${r.n}`);
   }
 
+  {
+    // 內容覆蓋率（M7 白話、M7 夾注）：讓「有沒有東西給讀者看」一眼可見
+    const p = one<{ plain: number; plainReviewed: number }>(
+      `SELECT COUNT(*) AS plain, COALESCE(SUM(plain_reviewed), 0) AS plainReviewed
+         FROM passages WHERE plain IS NOT NULL AND plain <> ''`,
+    );
+    const n = one<{ notes: number; reviewedNotes: number; passagesWithNotes: number; words: number }>(
+      `SELECT COUNT(*) AS notes,
+              COALESCE(SUM(reviewed), 0) AS reviewedNotes,
+              COUNT(DISTINCT passage_id) AS passagesWithNotes,
+              COUNT(DISTINCT word) AS words
+         FROM notes`,
+    );
+    console.log('');
+    console.log('内容覆盖：');
+    console.log(
+      `  白话       ${p.plain} 段（${s.passages > 0 ? ((p.plain / s.passages) * 100).toFixed(1) : '0'}%）人工校对 ${p.plainReviewed} 段`,
+    );
+    console.log(
+      `  夹注       ${n.notes} 条／${n.passagesWithNotes} 段／${n.words} 个词，其中人工审定 ${n.reviewedNotes} 条`,
+    );
+  }
+
   const problems: string[] = [];
   if (s.chunks !== s.passages && s.passages > 0 && s.chunks < s.passages) {
     problems.push(`chunks(${s.chunks}) 少于 passages(${s.passages})：有段落没切出块`);

@@ -14,6 +14,8 @@ data/*.db-wal
 data/*.db-shm
 data/source/
 data/exports/*.json
+# 待審詞的貼用草稿：內容與 review-notes.txt 相同，跑 pnpm import:notes --report-only 隨時重生
+data/exports/glossary-suggested.yaml
 data/external/
 .tmp-*/
 
