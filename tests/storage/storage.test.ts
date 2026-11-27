@@ -655,3 +655,58 @@ test('searchFts：稀有詞錨點仍受 kind／chapterFrom／chapterTo／limit �
     store.close();
   }
 });
+
+test('prunePassages：刪掉新內容已不存在的段落與其依賴列', () => {
+  const store = freshStore();
+  try {
+    store.upsertChapters([chapter(2)]);
+    store.upsertPassages([
+      passage('c002-p001', 2, 1, '卻說董卓字仲穎，隴西臨洮人也。'),
+      passage('c002-p022', 2, 22, 'en:Romance of the Three Kingdoms/Chapter 2'),
+    ]);
+    store.replaceNotes('c002-p022', [{ word: 'en', meaning: '跨語言連結' }]);
+    store.upsertChunks([chunk('c002-p022#0', 'c002-p022', 2, 0, 'en:Romance of the Three Kingdoms')]);
+    store.upsertEmbeddings([embedding('c002-p022#0', [0.1, 0.2, 0.3])]);
+    store.replaceIndexData({
+      persons: [
+        {
+          id: 'p-dongzhuo',
+          name: '董卓',
+          nameS: '董卓',
+          zi: '仲穎',
+          alias: null,
+          camp: '其他',
+          firstChapter: 2,
+          lastChapter: 2,
+          summary: '東漢末軍閥。',
+          deeds: ['入京'],
+          reviewed: 0,
+        },
+      ],
+      relations: [],
+      personPassages: [{ personId: 'p-dongzhuo', passageId: 'c002-p022' }],
+      allusions: [],
+      quotes: [],
+      timeline: [],
+    });
+
+    // 只保留 p001，p022（跨語言連結）應當被清掉
+    const pruned = store.prunePassages([2], ['c002-p001']);
+    assert.deepEqual(pruned, ['c002-p022']);
+
+    const count = (sql: string): number => (store.db.prepare(sql).get() as { c: number }).c;
+    assert.equal(count(`SELECT count(*) AS c FROM passages`), 1);
+    assert.equal(count(`SELECT count(*) AS c FROM chunks`), 0, 'chunks 應一起刪');
+    assert.equal(count(`SELECT count(*) AS c FROM embeddings`), 0, 'embeddings 應一起刪');
+    assert.equal(count(`SELECT count(*) AS c FROM notes`), 0, 'notes 應一起刪');
+    assert.equal(count(`SELECT count(*) AS c FROM person_passages`), 0, 'person_passages 應一起刪');
+
+    // 沒有失效段落時是 no-op（可重複執行）
+    assert.deepEqual(store.prunePassages([2], ['c002-p001']), []);
+    // 不在指定回範圍內的段落不受影響
+    assert.deepEqual(store.prunePassages([3], []), []);
+    assert.equal(count(`SELECT count(*) AS c FROM passages`), 1);
+  } finally {
+    store.close();
+  }
+});

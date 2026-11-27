@@ -1,9 +1,9 @@
 ---
 chapter: 15
 title: 第十五回　太史慈酣鬥小霸王　孫伯符大戰嚴白虎
-passages: 48
+passages: 46
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -192,11 +192,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c015-p046 -->
 
 不知其計若何，且看下回分解。
-
-<!-- c015-p047 -->
-
-en:Romance of the Three Kingdoms/Chapter 15
-
-<!-- c015-p048 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 15

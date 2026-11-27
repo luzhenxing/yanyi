@@ -1,9 +1,9 @@
 ---
 chapter: 10
 title: 第十回　勤王室馬騰舉義　報父讎曹操興師
-passages: 19
+passages: 17
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -76,11 +76,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c010-p017 -->
 
 畢竟此人是誰，且聽下文分解。
-
-<!-- c010-p018 -->
-
-en:Romance of the Three Kingdoms/Chapter 10
-
-<!-- c010-p019 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 10

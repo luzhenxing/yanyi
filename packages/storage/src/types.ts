@@ -29,6 +29,21 @@ export interface PassageRow {
   plainReviewed?: 0 | 1;
   source?: string; // 默認 'public-domain'
 }
+/** M7：待译段落（白话管线的输入） */
+export interface PlainTargetRow {
+  id: string;
+  chapterNo: number;
+  seq: number;
+  /** 繁體原文 */
+  text: string;
+}
+/** M7：白话写回（只动 plain / plain_reviewed 两栏） */
+export interface PlainWriteRow {
+  id: string;
+  /** null = 清空（模型拒答、不該把拒答句當譯文留著） */
+  plain: string | null;
+  reviewed?: 0 | 1;
+}
 export interface NoteRow {
   /** 可省略：replaceNotes(passageId, notes) 以它的第一個參數為準。 */
   passageId?: string;
@@ -220,6 +235,8 @@ export interface Store {
   // 寫入
   upsertChapters(rows: ChapterRow[]): void;
   upsertPassages(rows: PassageRow[]): void;
+  /** 重建某幾回後，刪掉新內容已不存在的段落（含 chunks/embeddings/notes/person_passages）；回被刪的 id */
+  prunePassages(chapterNos: number[], keepIds: string[]): string[];
   replaceNotes(passageId: string, notes: NoteRow[]): void;
   upsertChunks(rows: ChunkRow[]): number;
   upsertEmbeddings(rows: EmbeddingRow[]): number;
@@ -238,6 +255,17 @@ export interface Store {
   getPassage(id: string): PassageRow | null;
   /** 某段的夾注（依 word 排序；M3 追加） */
   listNotes(passageId: string): NoteRow[];
+
+  // M7 白话（设计 §6.2；只写 plain 两栏）
+  listPlainTargets(opts?: {
+    chapterFrom?: number;
+    chapterTo?: number;
+    onlyMissing?: boolean;
+    ids?: string[];
+    limit?: number;
+  }): PlainTargetRow[];
+  /** 返回实际 UPDATE 的行数 */
+  savePlain(rows: PlainWriteRow[]): number;
 
   // 檢索（M2 用；M1 驗收要能自測）
   searchFts(

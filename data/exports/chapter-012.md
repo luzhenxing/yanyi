@@ -1,9 +1,9 @@
 ---
 chapter: 12
 title: 第十二回　陶恭祖三讓徐州　曹孟德大戰呂布
-passages: 27
+passages: 25
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -108,11 +108,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c012-p025 -->
 
 不知呂布勝負如何，且聽下文分解。
-
-<!-- c012-p026 -->
-
-en:Romance of the Three Kingdoms/Chapter 12
-
-<!-- c012-p027 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 12

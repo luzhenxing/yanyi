@@ -65,6 +65,60 @@ export function getPassage(db: Database.Database, id: string): PassageRow | null
   return row ? mapPassage(row) : null;
 }
 
+function placeholdersFor(n: number): string {
+  return Array.from({ length: n }, () => '?').join(', ');
+}
+
+/**
+ * 重建某幾回的內容時，刪掉「新內容裡已經不存在」的段落。
+ *
+ * 為什麼需要：`upsertPassages` 只新增/覆蓋，不會刪除。過濾規則一改（例如 M7 試譯才發現的
+ * 跨語言連結段落），原文檔案少了段落，庫裡卻還留著舊列——它們沒有 chunks、沒有 FTS 列，
+ * 但會計進 passages 統計、也會被目錄頁與 segment 序號算到。
+ *
+ * 依賴列（chunks→embeddings、notes、person_passages）在本庫沒有開 PRAGMA foreign_keys，
+ * 級聯不會自動發生，必須逐表明確刪除。呼叫方負責開事務（build 的內容層事務）。
+ */
+export function prunePassages(db: Database.Database, chapterNos: number[], keepIds: string[]): string[] {
+  if (chapterNos.length === 0) return [];
+  const existing = many<{ id: string }>(
+    db.prepare(`SELECT id FROM passages WHERE chapter_no IN (${placeholdersFor(chapterNos.length)})`),
+    ...chapterNos,
+  ).map((r) => r.id);
+  const keep = new Set(keepIds);
+  const stale = existing.filter((id) => !keep.has(id));
+  if (stale.length === 0) return [];
+
+  const run = (): void => {
+    const ph = placeholdersFor(stale.length);
+    db.prepare(
+      `DELETE FROM embeddings WHERE chunk_id IN (SELECT id FROM chunks WHERE passage_id IN (${ph}))`,
+    ).run(...stale);
+    db.prepare(`DELETE FROM chunks WHERE passage_id IN (${ph})`).run(...stale);
+    db.prepare(`DELETE FROM notes WHERE passage_id IN (${ph})`).run(...stale);
+    db.prepare(`DELETE FROM person_passages WHERE passage_id IN (${ph})`).run(...stale);
+    db.prepare(`DELETE FROM passages WHERE id IN (${ph})`).run(...stale);
+  };
+
+  if (db.inTransaction) {
+    run();
+    return stale;
+  }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    run();
+    db.exec('COMMIT');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      /* 已在事務外，忽略 */
+    }
+    throw err;
+  }
+  return stale;
+}
+
 interface ChapterSummarySqlRow {
   no: number;
   title: string;

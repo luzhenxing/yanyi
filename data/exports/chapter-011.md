@@ -1,9 +1,9 @@
 ---
 chapter: 11
 title: 第十一回　劉皇叔北海救孔融　呂溫侯濮陽破曹操
-passages: 28
+passages: 26
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -112,11 +112,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c011-p026 -->
 
 不知曹操性命如何，且聽下文分解。
-
-<!-- c011-p027 -->
-
-en:Romance of the Three Kingdoms/Chapter 11
-
-<!-- c011-p028 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 11

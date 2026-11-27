@@ -42,7 +42,7 @@ const { meta } = useMeta();
       <div class="mt-6 flex items-center gap-3 text-xs text-ink-500">
         <Seal text="義" size="sm" />
         <span class="tracking-kai font-kai">演義 · 三國演義知識庫</span>
-        <span class="ml-auto tabular-nums">v0.2（M3 原文閱讀與問答可用）</span>
+        <span class="ml-auto tabular-nums">v0.6（原文閱讀／索引／問答可用；白話標為 AI 整理）</span>
       </div>
     </div>
   </footer>

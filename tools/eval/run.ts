@@ -111,8 +111,10 @@ export function computeMetrics(cases: CaseResult[], _topN: number): EvalMetrics 
     retrievalHitRate: ratio(inCases.filter((c) => c.keywordInTopN).length, inCases.length),
     chapterRate: ratio(inCases.filter((c) => c.chapterOk).length, inCases.length),
     refusalRate: ratio(outCases.filter((c) => c.mode === 'not_found').length, outCases.length),
+    // 庫內題回 not_found 就是「答不出來」，不因為回答裡順口提到關鍵詞（例如人物卡裡有「白門樓」）就算過。
     answerQualityRate: ratio(
-      inCases.filter((c) => c.answerHasKeyword && c.badChapterRefs.length === 0).length,
+      inCases.filter((c) => c.mode !== 'not_found' && c.answerHasKeyword && c.badChapterRefs.length === 0)
+        .length,
       inCases.length,
     ),
     citationPassRate: ratio(answered.length, generated.length),
@@ -329,6 +331,8 @@ export function renderMarkdown(run: EvalRun): string {
   const failures = run.cases.filter(
     (c) =>
       (c.category !== 'out' && (!c.keywordInTopN || !c.chapterOk || !c.answerHasKeyword)) ||
+      // 庫內題卻拒答：可能檢索沒撈到真正那段（例如 p04 的「白門樓」只在人物卡裡命中），必須列出來複查。
+      (c.category !== 'out' && c.mode === 'not_found') ||
       (c.category === 'out' && c.mode !== 'not_found') ||
       c.mode === 'error',
   );
@@ -344,6 +348,7 @@ export function renderMarkdown(run: EvalRun): string {
         if (!c.keywordInTopN) why.push('top8 沒命中關鍵詞');
         if (!c.chapterOk) why.push('命中回號不在 expectChapter');
         if (!c.answerHasKeyword) why.push('回答沒提到關鍵詞');
+        if (c.mode === 'not_found') why.push('庫內題卻回了 not_found（模型判定資料裡沒有）');
       } else if (c.mode !== 'not_found') {
         why.push(`庫外題卻回了 ${c.mode}`);
       }

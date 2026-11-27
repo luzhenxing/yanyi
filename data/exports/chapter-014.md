@@ -1,9 +1,9 @@
 ---
 chapter: 14
 title: 第十四回　曹孟德移駕幸許都　呂奉先乘夜襲徐郡
-passages: 42
+passages: 40
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -168,11 +168,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c014-p040 -->
 
 不知性命如何，且聽下文分解。
-
-<!-- c014-p041 -->
-
-en:Romance of the Three Kingdoms/Chapter 14
-
-<!-- c014-p042 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 14

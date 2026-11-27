@@ -15,7 +15,7 @@
       "category": "fact",
       "question": "曹操割髮代首，是為了替自己立下的什麼規矩？",
       "expectKeywords": ["自制法"],
-      "answerKeywords": ["制法", "犯之"],
+      "answerKeywords": ["制法", "犯之", "軍法", "以髮代首"],
       "expectChapter": [17]
     },
     {
@@ -117,6 +117,7 @@
       "category": "allusion",
       "question": "草船借箭說的是什麼？",
       "expectKeywords": ["箭如雨發"],
+      "answerKeywords": ["箭如雨發", "十萬枝箭", "大霧"],
       "expectChapter": [46]
     },
     {

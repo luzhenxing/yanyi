@@ -29,8 +29,10 @@ import {
   getPassage as readPassage,
   listChapterSummaries as readChapterSummaries,
   listChapters as readChapters,
+  prunePassages as runPrunePassages,
 } from './sqlite/passages.ts';
 import { listNotes as readNotes, replaceNotes as writeNotes } from './sqlite/notes.ts';
+import { listPlainTargets as readPlainTargets, savePlainRows as writePlainRows } from './sqlite/plain.ts';
 import {
   clearChunks as runClearChunks,
   getChunks as readChunkBriefs,
@@ -194,6 +196,10 @@ export function openStore(opts: OpenStoreOptions): Store {
         inTransaction(db, () => upsertPassages(db, rows));
       },
 
+      prunePassages(chapterNos: number[], keepIds: string[]): string[] {
+        return inTransaction(db, () => runPrunePassages(db, chapterNos, keepIds));
+      },
+
       replaceNotes(passageId: string, notes: NoteRow[]): void {
         inTransaction(db, () => writeNotes(db, passageId, notes));
       },
@@ -236,6 +242,15 @@ export function openStore(opts: OpenStoreOptions): Store {
 
       listNotes(passageId: string): NoteRow[] {
         return readNotes(db, passageId);
+      },
+
+      listPlainTargets(opts = {}) {
+        return readPlainTargets(db, opts);
+      },
+
+      savePlain(rows) {
+        if (rows.length === 0) return 0;
+        return inTransaction(db, () => writePlainRows(db, rows));
       },
 
       searchFts(query, searchOpts) {

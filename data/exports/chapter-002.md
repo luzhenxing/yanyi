@@ -1,9 +1,9 @@
 ---
 chapter: 2
 title: 第二回　張翼德怒鞭督郵　何國舅謀誅宦豎
-passages: 23
+passages: 21
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -92,11 +92,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c002-p021 -->
 
 不知曹操說出甚話來，且聽下文分解。
-
-<!-- c002-p022 -->
-
-en:Romance of the Three Kingdoms/Chapter 2
-
-<!-- c002-p023 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 2

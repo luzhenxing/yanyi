@@ -1,9 +1,9 @@
 ---
 chapter: 8
 title: 第八回　王司徒巧使連環計　董太師大鬧鳳儀亭
-passages: 18
+passages: 16
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -72,11 +72,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c008-p016 -->
 
 未知此人是誰，且聽下文分解。
-
-<!-- c008-p017 -->
-
-en:Romance of the Three Kingdoms/Chapter 8
-
-<!-- c008-p018 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 8

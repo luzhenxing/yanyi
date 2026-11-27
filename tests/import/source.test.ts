@@ -192,3 +192,17 @@ test('isInterlanguageLinkLine：認得跨語言連結行（收的是清潔後的
   assert.equal(isInterlanguageLinkLine('[[en:x]]'), false, '清潔後不該還有方括號');
   assert.equal(isInterlanguageLinkLine('卻說玄德'), false);
 });
+
+test('splitParagraphs：跨語言連結段落不進正文（第 002 回實測漏網）', () => {
+  const wikitext = [
+    "{{Novel|三國演義|第二回　'''張翼德怒鞭督郵　何國舅謀誅宦豎'''|第001回|第003回|}}",
+    '　　卻說董卓字仲穎，隴西臨洮人也。',
+    '',
+    '[[en:Romance of the Three Kingdoms/Chapter 2]]',
+    '[[vi:Tam quốc diễn nghĩa/Hồi 2]]',
+    '[[Category:三國演義]]',
+    '',
+  ].join('\n');
+  const paragraphs = splitParagraphs(cleanWikitext(wikitext));
+  assert.deepEqual(paragraphs, ['卻說董卓字仲穎，隴西臨洮人也。']);
+});

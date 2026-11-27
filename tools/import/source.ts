@@ -540,6 +540,12 @@ export function splitParagraphs(cleaned: string): string[] {
       flush();
       continue;
     }
+    // 跨語言連結（[[en:…]] / [[vi:…]]）清潔後會變成 `en:…` 這種純外文行，
+    // 不是正文；先前只在舊的結構化路徑擋掉，這裡才是實際切段的路徑（M7 試譯時發現 28 段漏網）。
+    if (isInterlanguageLinkLine(line)) {
+      flush();
+      continue;
+    }
     if (isIndented) {
       current.push(line);
       continue;

@@ -1,9 +1,9 @@
 ---
 chapter: 4
 title: 第四回　廢漢帝陳留為皇　謀董賊孟德獻刀
-passages: 24
+passages: 22
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -96,11 +96,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c004-p022 -->
 
 畢竟曹操性命如何，且聽下文分解。
-
-<!-- c004-p023 -->
-
-en:Romance of the Three Kingdoms/Chapter 4
-
-<!-- c004-p024 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 4

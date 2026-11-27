@@ -1,9 +1,9 @@
 ---
 chapter: 5
 title: 第五回　發矯詔諸鎮應曹公　破關兵三英戰呂布
-passages: 29
+passages: 27
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -116,11 +116,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c005-p027 -->
 
 未知勝負如何，且聽下文分解。
-
-<!-- c005-p028 -->
-
-en:Romance of the Three Kingdoms/Chapter 5
-
-<!-- c005-p029 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 5

@@ -9,6 +9,7 @@ import {
   loadSet,
   normalize,
   parseArgs,
+  renderMarkdown,
   THRESHOLDS,
   validateSet,
   type CaseResult,
@@ -137,6 +138,46 @@ describe('eval：指標計算', () => {
       answerQuality: 0.8,
       citation: 0.9,
     });
+  });
+
+  it('庫內題回了 not_found：回答質量算失敗，且列進需複查清單', () => {
+    // 真實案例（p04「呂布是在哪裡被擒」）：關鍵詞「白門樓」只在人物卡裡命中，
+    // 真正的原文段（c019-p038）沒進 top8，模型因此拒答 —— 舊算法靠「回答裡順口提到白門樓」算過關。
+    const cases: CaseResult[] = [
+      caseResult({
+        id: 'p04',
+        category: 'person',
+        mode: 'not_found',
+        keywordInTopN: true,
+        chapterOk: true,
+        answerHasKeyword: true,
+        answer: '資料只寫到呂布終為曹操擒殺於白門樓（第3回）…',
+      }),
+      caseResult({
+        id: 'f01',
+        category: 'fact',
+        mode: 'answered',
+        keywordInTopN: true,
+        chapterOk: true,
+        answerHasKeyword: true,
+      }),
+    ];
+    const metrics = computeMetrics(cases, 8);
+    assert.equal(metrics.answerQualityRate, 0.5); // 只有 f01
+
+    const markdown = renderMarkdown({
+      generatedAt: '2026-01-01T00:00:00.000Z',
+      dbPath: 'data/yanyi.db',
+      chunks: 2913,
+      minScore: 0.014925,
+      topN: 8,
+      only: 'all',
+      cases,
+      metrics,
+    });
+    assert.match(markdown, /未達標或需複查的題目（1 題）/);
+    assert.match(markdown, /p04/);
+    assert.match(markdown, /庫內題卻回了 not_found/);
   });
 
   it('沒有題目時不除以零', () => {

@@ -211,18 +211,33 @@ export function buildRows(chapters: ChapterFile[]): {
 export function buildContent(
   store: Store,
   chapters: ChapterFile[],
-): { rows: { chapters: number; passages: number; chunks: number }; chunksWritten: number; ftsRows: number } {
+): {
+  rows: { chapters: number; passages: number; chunks: number; pruned: number };
+  chunksWritten: number;
+  ftsRows: number;
+} {
   const built = buildRows(chapters);
   const applied = store.transaction(() => {
     store.upsertChapters(built.chapters);
     store.upsertPassages(built.passages);
+    // 原文檔案少了段落（例如跨語言連結被過濾）時，舊列必須刪掉——upsert 刪不掉。
+    // 必須在 clearChunks 之前，讓被刪段落的 chunks/embeddings 一併清掉。
+    const pruned = store.prunePassages(
+      chapters.map((c) => c.no),
+      built.passages.map((p) => p.id),
+    );
     store.clearChunks(chapters.map((c) => c.no));
     const n = store.upsertChunks(built.chunks);
     const fts = store.rebuildFts();
-    return { n, fts };
+    return { n, fts, pruned: pruned.length };
   });
   return {
-    rows: { chapters: built.chapters.length, passages: built.passages.length, chunks: built.chunks.length },
+    rows: {
+      chapters: built.chapters.length,
+      passages: built.passages.length,
+      chunks: built.chunks.length,
+      pruned: applied.pruned,
+    },
     chunksWritten: applied.n,
     ftsRows: applied.fts,
   };
@@ -455,6 +470,7 @@ async function main(): Promise<void> {
       const index = rebuildIndexChunks(store);
       console.log(
         `[3/5] 内容层已提交（单事务）：${content.rows.chapters} 回 / ${content.rows.passages} 段 / ` +
+          (content.rows.pruned > 0 ? `删除失效段 ${content.rows.pruned} / ` : '') +
           `chunks=${content.chunksWritten}（含索引块 ${index.written}）/ fts=${index.ftsRows}`,
       );
     } else {

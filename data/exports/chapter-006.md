@@ -1,9 +1,9 @@
 ---
 chapter: 6
 title: 第六回　焚金闕董卓行兇　匿玉璽孫堅背約
-passages: 17
+passages: 15
 source: public-domain
-generatedAt: 2026-11-25T14:51:14.926Z
+generatedAt: 2026-11-27T04:20:30.303Z
 note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 ---
 
@@ -68,11 +68,3 @@ note: 自动导出，请勿手工编辑本文件；改动请进数据库。
 <!-- c006-p015 -->
 
 畢竟孫堅怎地脫身，且聽下文分解。
-
-<!-- c006-p016 -->
-
-en:Romance of the Three Kingdoms/Chapter 6
-
-<!-- c006-p017 -->
-
-vi:Tam quốc diễn nghĩa/Hồi 6
