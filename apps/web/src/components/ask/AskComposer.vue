@@ -3,7 +3,16 @@ import { Send } from '@lucide/vue';
 import { ref } from 'vue';
 import Button from '../base/Button.vue';
 
-const props = defineProps<{ disabled: boolean; streaming: boolean; placeholder?: string }>();
+const props = withDefaults(
+  defineProps<{
+    disabled: boolean;
+    streaming: boolean;
+    placeholder?: string;
+    /** 表單上方的標籤；首頁已經有「問一問」大標題時傳空字串把它藏起來，避免同一個詞出現兩次 */
+    label?: string;
+  }>(),
+  { label: '問一問', placeholder: '例如：關羽的性格是怎樣的？' },
+);
 const emit = defineEmits<{ submit: [question: string] }>();
 
 const value = ref('');
@@ -26,14 +35,15 @@ function onKeydown(event: KeyboardEvent): void {
 
 <template>
   <form class="flex flex-col gap-2" @submit.prevent="submit">
-    <label class="text-sm text-ink-500" for="ask-input">問一問</label>
+    <label v-if="props.label !== ''" class="text-sm text-ink-500" for="ask-input">{{ props.label }}</label>
     <div class="flex items-end gap-2">
       <textarea
         id="ask-input"
         v-model="value"
         rows="1"
         :disabled="disabled"
-        :placeholder="placeholder ?? '例如：關羽的性格是怎樣的？'"
+        :placeholder="props.placeholder"
+        :aria-label="props.label === '' ? '問一問' : undefined"
         class="min-h-11 w-full resize-y rounded-sm border border-line-500 bg-paper-50 px-3 py-2 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 disabled:opacity-50"
         @keydown="onKeydown"
       />

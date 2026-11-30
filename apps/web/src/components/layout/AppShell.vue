@@ -1,7 +1,21 @@
 <script setup lang="ts">
+import { MessageCircleQuestionMark } from '@lucide/vue';
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import NoticeBar from './NoticeBar.vue';
 import SiteFooter from './SiteFooter.vue';
 import SiteHeader from './SiteHeader.vue';
+
+const route = useRoute();
+
+/**
+ * 手機版的問答入口。
+ *
+ * 窄機（<768px）的導覽收在漢堡抽屜裡，問答這個主要功能等於要兩次點擊才到得了；
+ * 這裡補一顆固定的「問一問」浮動鈕。桌面（≥768px）導覽就在天頭，不需要它；
+ * 已經在問答頁時也不顯示（免得佔位）。
+ */
+const showAskFab = computed(() => !route.path.startsWith('/ask'));
 </script>
 
 <template>
@@ -13,5 +27,14 @@ import SiteHeader from './SiteHeader.vue';
       <slot />
     </main>
     <SiteFooter />
+    <RouterLink
+      v-if="showAskFab"
+      to="/ask"
+      class="press fixed bottom-5 right-5 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-seal-600 px-4 text-base text-paper-50 shadow-e2 transition-colors dur-fast hover:bg-seal-700 md:hidden"
+      aria-label="前往問答"
+    >
+      <MessageCircleQuestionMark :size="18" aria-hidden="true" />
+      問一問
+    </RouterLink>
   </div>
 </template>
