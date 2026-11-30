@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { NAV_ITEMS } from './nav-items.ts';
+import type { NavItem } from './nav-items.ts';
 
 withDefaults(defineProps<{ orientation?: 'row' | 'column' }>(), { orientation: 'row' });
 const emit = defineEmits<{ navigate: [] }>();
 
 const route = useRoute();
 
-/** 當前項：'/' 需精確匹配，其餘按前綴（/text/12 仍算「原文」） */
-function isActive(to: string): boolean {
-  if (to === '/') return route.path === '/';
-  return route.path === to || route.path.startsWith(`${to}/`);
+/** 當前項：'/' 需精確匹配（但 /ask/* 也算首頁問答），其餘按前綴（/text/12 仍算「原文」） */
+function isActive(item: NavItem): boolean {
+  if (item.to === '/') {
+    return (
+      route.path === '/' ||
+      (item.match ?? []).some((prefix) => route.path === prefix || route.path.startsWith(`${prefix}/`))
+    );
+  }
+  return route.path === item.to || route.path.startsWith(`${item.to}/`);
 }
 </script>
 
@@ -24,8 +30,8 @@ function isActive(to: string): boolean {
       :key="item.to"
       :to="item.to"
       class="press relative inline-flex min-h-11 items-center rounded-xs px-3 text-base transition-colors dur-fast hover:bg-paper-200 hover:text-seal-600"
-      :class="isActive(item.to) ? 'nav-underline text-seal-600' : 'text-ink-700'"
-      :aria-current="isActive(item.to) ? 'page' : undefined"
+      :class="isActive(item) ? 'nav-underline text-seal-600' : 'text-ink-700'"
+      :aria-current="isActive(item) ? 'page' : undefined"
       @click="emit('navigate')"
     >
       {{ item.label }}

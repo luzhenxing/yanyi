@@ -355,7 +355,10 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
 ## 8. 前端架構
 
-- **路由**：`/`（書架）、`/text/:chapter?/:passageId?`、`/persons/:id?`、`/allusions`、`/ask/:question?`（預填問題，供出處跳轉與劃詞問）、`/about`（收錄範圍與校對說明）。
+- **路由**：`/`（**問答，首頁**）、`/ask/:question?`（同一個問答頁，預填問題供出處跳轉與劃詞問）、`/explore`（探索：原書架頁降為二級）、`/text/:chapter?/:passageId?`、`/persons/:id?`、`/allusions`、`/about`（收錄範圍與校對說明）。
+
+  > **2026-11-30 產品調整（首頁改為問答）**：本站唯一不可替代的能力是「帶出處的大模型問答」，核心閉環只有一條——提問 → 附出處的回答 → 回原文查證。因此首頁即承載這條閉環（`/` 與 `/ask/:question?` 同一個組件：未提問時是 Hero 落地頁，提問後就地展開對話流與右欄出處聯動）；原本的「書架」聚合頁降為二級探索頁（`/explore`），並移除與首頁重複的「問一問」輸入框與問答示例，只保留繼續閱讀、今日一句、人物榜、典故卡、大事年表。導覽第一項由「書架」改為「問答」並指向 `/`（`/ask/*` 亦計為激活）。
+
 - **狀態**：頁面內用 `ref/computed`；跨頁共享只有兩項——繁簡設置（localStorage + provide/inject）、問答會話（`features/chat/useChat.ts`）。不引入全局 store（v1 無跨頁共享需求）。
 - **數據獲取**：`useFetch` 風格的自寫 composable（`api.get`/`api.askStream`），不用 TanStack Query。
 - **SSE 問答**：`fetch` + `ReadableStream` 手動解析（`text/event-stream`），逐塊 append；組件卸載時 `AbortController.abort()`。
