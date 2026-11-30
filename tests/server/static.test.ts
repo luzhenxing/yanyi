@@ -53,7 +53,7 @@ describe('靜態檔與 SPA 回退', () => {
     await app.close();
   });
 
-  it('帶 hash 的建置產物長快取，index.html 不長快取', async () => {
+  it('帶 hash 的建置產物長快取，index.html 每次都回伺服器問', async () => {
     const app = serverWith(staticRoot);
     const asset = await app.inject({ method: 'GET', url: '/assets/app-abc123.js' });
     assert.equal(asset.statusCode, 200);
@@ -61,6 +61,8 @@ describe('靜態檔與 SPA 回退', () => {
 
     const index = await app.inject({ method: 'GET', url: '/' });
     assert.doesNotMatch(String(index.headers['cache-control']), /immutable/);
+    // index.html 一定要 no-cache：否則重新建置後舊 bundle 會被瀏覽器沿用一小時
+    assert.match(String(index.headers['cache-control']), /no-cache/);
     await app.close();
   });
 

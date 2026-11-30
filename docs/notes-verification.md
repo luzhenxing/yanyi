@@ -62,16 +62,16 @@ node --env-file-if-exists=.env tools/import/notes.ts --concurrency 6
 修掉的真 bug：**切到「夾註＝關」時 `aria-checked` 變 false、但正文標記仍留著**（只有下方清單消失），等於開關沒作用。
 根因：`PassageBlock.vue` 的 `segments` computed 無條件把 `passage.notes` 變成 `NoteMark`；改成 `if (props.showNotes) { … }` 後重建 `apps/web/dist`。
 
-| 檢查                        | 結果                                                                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 第 1 回標記數               | 43 個 `button[aria-label^="夾注："]`                                                                                                      |
-| 點擊彈層                    | `role="dialog"`、`aria-labelledby="reka-popover-trigger-v-1"`、內容「江東 jiāngdōng長江下游南岸一帶，孫吳的根據地。AI 整理 · 未人工校對」 |
-| Escape 關閉                 | 彈層消失、`aria-expanded="false"`、**焦點回到觸發鈕**                                                                                     |
-| 鍵盤開啟（M6 遺留未驗證項） | 聚焦後按 Enter 可開啟彈層，內容同上 ✓                                                                                                     |
-| 開關                        | 關：43 → **0**；再開：0 → **43**（正文標記與清單同步）                                                                                    |
-| 簡體模式                    | 43 個標記全數轉成「夹注：」、內容同步簡化（`夹注：江东`）                                                                                 |
-| 高回數章節（第 91 回）      | 31 個標記，詞如 丞相／益州／旌旗／成都／鄴城                                                                                              |
-| 截圖                        | `docs/screenshots/notes/text-notes-popover.png`、`text-notes-on.png`、`text-plain-notes-ch91.png`                                         |
+| 檢查                        | 結果                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 第 1 回標記數               | 43 個 `button[aria-label^="夾注："]`                                                                                                                                                       |
+| 點擊彈層                    | `role="dialog"`、`aria-labelledby="reka-popover-trigger-v-1"`、內容「江東 jiāngdōng長江下游南岸一帶，孫吳的根據地。」（2026-11-27 起不再附「AI 整理 · 未人工校對」那行，見 §5 的產品決定） |
+| Escape 關閉                 | 彈層消失、`aria-expanded="false"`、**焦點回到觸發鈕**                                                                                                                                      |
+| 鍵盤開啟（M6 遺留未驗證項） | 聚焦後按 Enter 可開啟彈層，內容同上 ✓                                                                                                                                                      |
+| 開關                        | 關：43 → **0**；再開：0 → **43**（正文標記與清單同步）                                                                                                                                     |
+| 簡體模式                    | 43 個標記全數轉成「夹注：」、內容同步簡化（`夹注：江东`）                                                                                                                                  |
+| 高回數章節（第 91 回）      | 31 個標記，詞如 丞相／益州／旌旗／成都／鄴城                                                                                                                                               |
+| 截圖                        | `docs/screenshots/notes/text-notes-popover.png`、`text-notes-on.png`、`text-plain-notes-ch91.png`                                                                                          |
 
 ego-browser 兩個小坑（供後續走查參考）：`page.click("loc=role:switch[name='夾註']")` 會 matched 0 elements，
 `page.click('button[aria-label^="夾注："]')` 因匹配 43 個元素而報 `ElementResolutionError`（要求選擇器唯一）
@@ -79,11 +79,13 @@ ego-browser 兩個小坑（供後續走查參考）：`page.click("loc=role:swit
 
 ## 5. 人工審定的操作方式
 
+> **2026-11-27 產品決定（使用者）**：不再逐條人工審核，站點已撤掉每一條的「AI 整理 · 未人工校對」標籤，改由頁腳、收錄範圍提示與〈關於本站〉統一說明內容由 AI 整理生成；個別錯誤日後靠使用者回報處理（回報入口待做）。以下流程保留，需要時仍可啟用。
+
 1. 打開 `data/exports/review-notes.txt`：**2611 個詞，已按「全書出現次數」由多到少排序**（次數多的先審，效益最高），
    例如 都督 30 次、細作 23 次、搦戰 21 次、齎 15 次、明公 15 次。
    （同一份內容另有一份可直接貼用的 YAML 草稿 `data/exports/glossary-suggested.yaml`，因為與本檔重複、改為不進版控，跑 `--report-only` 隨時重生。）
 2. 確認過的高頻詞貼進 `data/seeds/glossary.yaml` 並加上 `reviewed: true`；
-3. 跑 `pnpm import:notes --refresh-reviewed`：只同步旗標（不調模型、不改釋義），前端那條之後就不再顯示「AI 整理 · 未人工校對」。
+3. 跑 `pnpm import:notes --refresh-reviewed`：只同步旗標（不調模型、不改釋義），該詞之後會顯示「已人工校對」。
 
 `pnpm db:stats` 也多了一塊「內容覆蓋」：白話段數／人工校對數、夾注條數／段數／詞數／人工審定數。
 

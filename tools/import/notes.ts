@@ -54,6 +54,21 @@ export interface GlossaryEntry {
    * 人工確認後把它改成 true，前端就不再標「AI 整理 · 未人工校對」。
    */
   reviewed: boolean;
+  /**
+   * 邊界守衛：子字串匹配不知道詞邊界，有些位置只是「剛好連在一起」。
+   * 例：江東 前面若是「長」（滾滾長江東逝水），那是「長江」+「東逝水」，不該註。
+   * - notAfter：緊接在詞前面的字命中就跳過這一處
+   * - notBefore：緊接在詞後面的字命中就跳過這一處
+   * 都是 **occurrence 級**：只跳過該處，不封殺整個詞（其他位置的江東照註）。
+   */
+  notAfter?: string[];
+  notBefore?: string[];
+}
+
+/** 只看邊界守衛的部分（模型提的詞也可能命中 glossary 的守衛）。 */
+export interface BoundaryGuard {
+  notAfter?: string[];
+  notBefore?: string[];
 }
 
 export interface GlossaryMatch extends GlossaryEntry {
@@ -123,10 +138,47 @@ export function loadGlossary(file: string = DEFAULT_GLOSSARY_PATH): GlossaryEntr
       meaning,
       kind,
       reviewed: rec['reviewed'] === true,
+      ...readGuard(rec),
     });
   }
   if (out.length === 0) throw new Error(`glossary.yaml 沒有任何條目：${file}`);
   return out;
+}
+
+/** 讀 yaml 裡的 notAfter / notBefore（一律是單字清單）。 */
+function readGuard(rec: Record<string, unknown>): BoundaryGuard {
+  const out: BoundaryGuard = {};
+  for (const key of ['notAfter', 'notBefore'] as const) {
+    const value = rec[key];
+    if (!Array.isArray(value)) continue;
+    const chars = value
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item !== '');
+    if (chars.length > 0) out[key] = chars;
+  }
+  return out;
+}
+
+/** 這一處是否符合邊界守衛（回傳 true = 這一處不要註）。 */
+function blockedAt(text: string, idx: number, word: string, guard?: BoundaryGuard): boolean {
+  if (guard === undefined) return false;
+  const prev = idx > 0 ? text[idx - 1] : '';
+  const next = idx + word.length < text.length ? text[idx + word.length] : '';
+  if (prev !== undefined && prev !== '' && guard.notAfter?.includes(prev) === true) return true;
+  if (next !== undefined && next !== '' && guard.notBefore?.includes(next) === true) return true;
+  return false;
+}
+
+/** 詞在文中是否至少有一處沒有被守衛擋掉。 */
+export function hasUnblockedOccurrence(text: string, word: string, guard?: BoundaryGuard): boolean {
+  let from = 0;
+  for (;;) {
+    const idx = text.indexOf(word, from);
+    if (idx === -1) return false;
+    if (!blockedAt(text, idx, word, guard)) return true;
+    from = idx + 1;
+  }
 }
 
 /** 長詞優先、互不重疊（「麾下」命中後就不再註「麾」），回傳按出現位置排序。 */
@@ -145,6 +197,11 @@ export function matchGlossary(text: string, entries: GlossaryEntry[]): GlossaryM
       const idx = text.indexOf(entry.word, from);
       if (idx === -1) break;
       const end = idx + entry.word.length;
+      // 守衛命中的位置直接跳過（也不登記佔用，讓別的詞有機會）。
+      if (blockedAt(text, idx, entry.word, entry)) {
+        from = idx + 1;
+        continue;
+      }
       const overlap = taken.some((t) => idx < t.end && end > t.start);
       if (!overlap) {
         taken.push({ start: idx, end });
@@ -243,6 +300,8 @@ export interface ValidateOptions {
   taken: Set<string>;
   personNames: Set<string>;
   max: number;
+  /** 詞 → 邊界守衛（來自 glossary.yaml）；模型提的詞若跟詞表同詞，也要吃同一組守衛。 */
+  guards?: Map<string, BoundaryGuard>;
 }
 
 /** 逐字校驗 + 去重 + 檔人名 + 限量；回傳通過的候選。 */
@@ -256,6 +315,8 @@ export function validateProposed(proposed: RawNote[], opts: ValidateOptions): Ra
     const len = [...word].length;
     if (len < 1 || len > MAX_WORD_CHARS) continue;
     if (!opts.text.includes(word)) continue;
+    // 這一處只是「剛好連在一起」的話就不要（例：滾滾長江東逝水 的 江東）。
+    if (!hasUnblockedOccurrence(opts.text, word, opts.guards?.get(word))) continue;
     if (opts.personNames.has(word)) continue;
     const meaning = note.meaning.trim();
     if (meaning === '' || [...meaning].length > MAX_MEANING_CHARS) continue;
@@ -795,6 +856,13 @@ export async function runNotes(
   const personNames = personNameSet(store);
   const table = new DefinitionTable(glossary);
   const glossaryWords = new Set(glossary.map((g) => g.word));
+  /** 詞 → 邊界守衛：glossary 宣告了守衛的詞，模型提案也要吃同一組。 */
+  const guards = new Map<string, BoundaryGuard>();
+  for (const entry of glossary) {
+    if (entry.notAfter !== undefined || entry.notBefore !== undefined) {
+      guards.set(entry.word, { notAfter: entry.notAfter, notBefore: entry.notBefore });
+    }
+  }
 
   const report: NotesReport = {
     generatedAt: new Date().toISOString(),
@@ -883,6 +951,7 @@ export async function runNotes(
               taken: new Set(plan.glossary.map((g) => g.word)),
               personNames,
               max: opts.maxPerPassage,
+              guards,
             });
           }
         }

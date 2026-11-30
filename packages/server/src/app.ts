@@ -95,8 +95,8 @@ export function buildNotice(counts: MetaCounts): string {
   if (counts.quotes === 0) pending.push('名句');
   if (counts.timeline === 0) pending.push('年表');
   const base = '原文取自維基文庫公版《三國演義》，只做標點與段落整理。';
-  if (pending.length === 0) return `${base}白話與註釋由 AI 整理，未逐句人工校對。`;
-  return `${base}白話與註釋由 AI 整理、未逐句人工校對；${pending.join('、')}尚未上線。`;
+  if (pending.length === 0) return `${base}白話、註釋與問答由 AI 整理生成。`;
+  return `${base}白話、註釋與問答由 AI 整理生成；${pending.join('、')}尚未上線。`;
 }
 
 function httpStatusFor(code: string): number {
@@ -448,10 +448,15 @@ export function buildServer(options: BuildServerOptions): FastifyInstance {
       index: ['index.html'],
       cacheControl: true,
       maxAge: '1h',
-      // 帶 hash 的建置產物可長快取；index.html 保持 1h 以免更新後拿到舊殼。
+      // 帶 hash 的建置產物可長快取；index.html 必須每次都回伺服器問（no-cache），
+      // 否則重新建置後瀏覽器會拿著舊的 JS 檔名跑一整小時（2026-11-27 目錄重疊排查時踩到）。
       setHeaders(reply, filePath) {
         if (filePath.includes('assets')) {
           reply.header('cache-control', 'public, max-age=31536000, immutable');
+          return;
+        }
+        if (filePath.endsWith('index.html')) {
+          reply.header('cache-control', 'no-cache');
         }
       },
     });

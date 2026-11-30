@@ -235,7 +235,7 @@ watch(
         />
       </div>
 
-      <PaperCard variant="plain" padding="md" class="min-w-0 flex-1">
+      <PaperCard variant="plain" padding="md" class="min-w-0 flex-1 reader-card">
         <Skeleton v-if="loadingChapter && detail === null" :lines="6" />
         <ErrorBanner
           v-else-if="chapterError !== null"

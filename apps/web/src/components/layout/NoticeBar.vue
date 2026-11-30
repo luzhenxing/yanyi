@@ -26,7 +26,8 @@ function dismiss(): void {
 }
 
 const text = computed(
-  () => meta.value?.notice ?? '《三國演義》全 120 回原文取自維基文庫公版毛本；AI 整理內容標註未人工校對。',
+  () =>
+    meta.value?.notice ?? '《三國演義》全 120 回原文取自維基文庫公版毛本；白話、夾注與索引由 AI 整理生成。',
 );
 </script>
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import PaperCard from '../components/base/PaperCard.vue';
-import ReviewBadge from '../components/base/ReviewBadge.vue';
 import { useMeta } from '../lib/useMeta.ts';
 
 const { meta } = useMeta();
@@ -26,7 +25,7 @@ const coverage = computed(() => {
       <h2 class="font-serif text-lg text-ink-900">資料來源與版權</h2>
       <p class="mt-2 text-base text-ink-700 measure-ui">
         原文取自維基文庫的公版《三國演義》（毛本，120 回），經清洗後入庫。公版原文可自由使用；
-        本站的問答、白話與索引內容一律標註由 AI 整理，未經人工逐句校對。
+        本站的問答、白話、夾注與索引由 AI 整理生成，發現錯誤歡迎回報。
       </p>
       <p class="mt-2 text-sm text-ink-500">{{ coverage }}</p>
     </PaperCard>
@@ -39,10 +38,6 @@ const coverage = computed(() => {
         <li>有片段時把片段當唯一依據生成回答，並核對回答提到的回號與引文是否真的在片段裡。</li>
         <li>核對不通過就把結論降級成「不確定」，並在使用者看不到的地方記錄下來。</li>
       </ol>
-      <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-500">
-        <span>校對狀態：</span>
-        <ReviewBadge :reviewed="false" />
-      </p>
     </PaperCard>
 
     <PaperCard variant="framed" padding="md">

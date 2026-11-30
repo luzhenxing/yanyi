@@ -320,7 +320,7 @@ describe('server：/api/meta', () => {
       asks: 0,
     });
     assert.ok(!notice.includes('尚未上線'));
-    assert.match(notice, /未逐句人工校對/);
+    assert.match(notice, /由 AI 整理生成/);
   });
 });
 

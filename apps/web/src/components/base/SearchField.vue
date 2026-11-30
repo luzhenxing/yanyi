@@ -62,7 +62,7 @@ function clear(): void {
         v-model="inner"
         type="search"
         :placeholder="placeholder"
-        class="h-10 w-full rounded-sm border border-line-500 bg-paper-50 py-2 pl-9 pr-9 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 max-lg:h-11"
+        class="search-input h-10 w-full rounded-sm border border-line-500 bg-paper-50 py-2 pl-9 pr-9 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 max-lg:h-11"
       />
       <span v-if="loading" class="absolute right-3 text-ink-500" aria-hidden="true">
         <LoaderCircle :size="14" class="animate-spin" />

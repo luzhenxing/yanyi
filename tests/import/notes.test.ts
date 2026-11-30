@@ -85,6 +85,52 @@ test('matchGlossary：glossary 沒有的詞不會命中，空表回空', () => {
   assert.deepEqual(matchGlossary('玄德麾下有關羽。', [entry('水淹七軍')]), []);
 });
 
+test('matchGlossary：notAfter 守衛只跳過該處，不封殺整個詞（使用者回報的「江東」）', () => {
+  const guarded: GlossaryEntry = { ...entry('江東'), notAfter: ['長'] };
+  const verse = '詞曰：滾滾長江東逝水，浪花淘盡英雄。';
+  // 「長江」+「東逝水」不該被當成江東
+  assert.deepEqual(matchGlossary(verse, [guarded]), []);
+
+  // 換一段真的江東（前面不是「長」）照樣要註
+  const prose = '孫權據有江東，已歷三世。';
+  const hits = matchGlossary(prose, [guarded]);
+  assert.deepEqual(
+    hits.map((h) => h.word),
+    ['江東'],
+  );
+
+  // 同一段裡「長江東」被擋、後面的江東仍要註（occurrence 級而非詞級）
+  const mixed = '滾滾長江東逝水。孫權據有江東。';
+  const mixedHits = matchGlossary(mixed, [guarded]);
+  assert.equal(mixedHits.length, 1);
+  assert.equal(mixedHits[0]!.start, mixed.lastIndexOf('江東'));
+});
+
+test('validateProposed：模型提的詞也要吃 glossary 的邊界守衛', () => {
+  const verse = '詞曰：滾滾長江東逝水，浪花淘盡英雄。';
+  const guards = new Map([['江東', { notAfter: ['長'] }]]);
+  const rejected = validateProposed([note('江東')], {
+    text: verse,
+    taken: new Set<string>(),
+    personNames: new Set<string>(),
+    max: 3,
+    guards,
+  });
+  assert.deepEqual(rejected, []);
+
+  // 沒有守衛時同樣的段落照收（證明是守衛在擋，不是別的規則）
+  const accepted = validateProposed([note('江東')], {
+    text: verse,
+    taken: new Set<string>(),
+    personNames: new Set<string>(),
+    max: 3,
+  });
+  assert.deepEqual(
+    accepted.map((n) => n.word),
+    ['江東'],
+  );
+});
+
 test('parseNotesJson：容忍 ```json 圍欄、前後說明文字與頂層陣列', () => {
   const fenced = parseNotesJson(
     [

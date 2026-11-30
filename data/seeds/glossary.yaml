@@ -152,6 +152,8 @@ entries:
     pinyin: jiāngdōng
     kind: 地名
     meaning: 長江下游南岸一帶，孫吳的根據地。
+    # 「滾滾長江東逝水」是「長江」+「東逝水」，不是江東（2026-11-27 使用者回報）
+    notAfter: ['長']
   - word: 關中
     pinyin: guānzhōng
     kind: 地名

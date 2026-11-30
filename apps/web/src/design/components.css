@@ -38,6 +38,14 @@
     border-radius: var(--radius-xs);
   }
 
+  /* §7.3 SearchField：`<input type="search">` 在 Chromium 會自帶一個清空鈕，
+   * 與我們自己的清空鈕並排出現在框內（實機看到兩個 ✕）。
+   * 原生鈕無法用 Tailwind 工具類關掉（偽元素），所以放這裡。 */
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration {
+    display: none;
+  }
+
   /* 金色細分隔線 */
   .gold-rule {
     height: 1px;
@@ -171,6 +179,18 @@
   /* 行長（§4.2）：原文與回答 35–40 全角字、界面文字更寬 */
   .measure-text {
     max-width: 38em;
+  }
+
+  /* 原文正文行長：38em 必須以正文 17px（--text-md）計算＝約 646px ≈ 38 全角字。
+     .measure-text 的 em 落在界面基準 15px 上（＝570px），原文頁每行只有 33.5 字，低於 §4.2 的 35–40。 */
+  .measure-reading {
+    max-width: calc(38 * var(--text-md));
+  }
+
+  /* 原文閱讀卡片：寬度跟著正文行長走（＋左右內距 3rem＝PaperCard md 的 p-6×2）。
+     卡片若撐滿容器，內文右側會空出一大條（2026-11-27 使用者回報「空白太多」）。 */
+  .reader-card {
+    max-width: calc(38 * var(--text-md) + 3rem);
   }
 
   .measure-ui {

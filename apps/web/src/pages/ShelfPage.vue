@@ -287,7 +287,7 @@ onMounted(async () => {
           meta?.persons ?? 0
         }}
         位人物、{{ meta?.allusions ?? 0 }} 則典故、{{ meta?.quotes ?? 0 }} 句名句、{{ meta?.timeline ?? 0 }}
-        條年表；索引內容標明為 AI 整理、未經人工校對。
+        條年表；索引內容由 AI 整理生成。
       </p>
     </PaperCard>
 

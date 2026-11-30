@@ -60,7 +60,7 @@ const reviewedCount = computed(
       @go="(offset) => emit('go', offset)"
     />
 
-    <div class="ruled-paper mt-4 measure-text space-y-4">
+    <div class="ruled-paper mt-4 measure-reading space-y-4">
       <PassageBlock
         v-for="passage in detail.passages"
         :key="passage.id"
@@ -73,7 +73,7 @@ const reviewedCount = computed(
     </div>
 
     <!-- 地腳 -->
-    <div class="mt-8 measure-text">
+    <div class="mt-8 measure-reading">
       <GoldRule />
       <div class="flex items-center justify-between gap-2 py-2 text-xs text-ink-500">
         <span>{{ display(`三國演義 · 第 ${detail.chapter.no} 回`) }}</span>

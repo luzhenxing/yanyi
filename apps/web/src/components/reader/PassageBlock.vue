@@ -91,11 +91,7 @@ const segments = computed<Segment[]>(() => {
       </template>
     </p>
 
-    <PlainText
-      v-if="showPlain && passage.plain !== null && passage.plain !== ''"
-      :text="passage.plain"
-      :reviewed="passage.plainReviewed"
-    />
+    <PlainText v-if="showPlain && passage.plain !== null && passage.plain !== ''" :text="passage.plain" />
     <NoteList v-if="showNotes && passage.notes.length > 0" :notes="passage.notes" />
   </article>
 </template>

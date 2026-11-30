@@ -34,7 +34,6 @@ const { display } = useScript();
           </span>
         </p>
         <p class="mt-1 text-ink-700">{{ display(note.meaning) }}</p>
-        <p v-if="note.reviewed === 0" class="mt-1 text-xs text-ink-500">AI 整理 · 未人工校對</p>
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>

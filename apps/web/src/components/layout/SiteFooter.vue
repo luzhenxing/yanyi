@@ -19,12 +19,11 @@ const { meta } = useMeta();
           </p>
         </section>
         <section class="space-y-2">
-          <h2 class="font-serif text-lg text-ink-700">校對狀態</h2>
+          <h2 class="font-serif text-lg text-ink-700">收錄與整理</h2>
           <p class="text-sm text-ink-500 tabular-nums">
             <template v-if="meta !== null">
-              收錄 {{ meta.chapters }} 回 · {{ meta.passages }} 段；白話 {{ meta.plainFilled }} 段，
-              已人工校對 {{ meta.plainReviewed }} 段。人物 / 典故 / 名句 / 年表等 AI
-              整理內容一律標註「未人工校對」。
+              收錄 {{ meta.chapters }} 回 · {{ meta.passages }} 段；白話
+              {{ meta.plainFilled }} 段。白話、夾注與索引由 AI 整理生成，發現錯誤請回報。
             </template>
             <template v-else>正在讀取收錄範圍…</template>
           </p>
@@ -42,7 +41,7 @@ const { meta } = useMeta();
       <div class="mt-6 flex items-center gap-3 text-xs text-ink-500">
         <Seal text="義" size="sm" />
         <span class="tracking-kai font-kai">演義 · 三國演義知識庫</span>
-        <span class="ml-auto tabular-nums">v0.6（原文閱讀／索引／問答可用；白話標為 AI 整理）</span>
+        <span class="ml-auto tabular-nums">v0.6（原文閱讀／索引／問答／白話／夾注可用）</span>
       </div>
     </div>
   </footer>
