@@ -2,12 +2,14 @@
 /**
  * 原文段落（設計系統 §7.4、§8.6）：
  * 段首中文序號（aria-hidden）、hover 底色、`flash` 定位閃爍、scroll-margin-top 預留 sticky 高度。
- * 夾注詞在正文裡就地標記（點擊或聚焦打開彈層）。
+ * 夾注詞在正文裡就地標記（滑入或點擊打開彈層）。
+ *
+ * 2026-11-30 依使用者要求：開啟「夾註」時不再在段落下方彙總夾注列表（原設計系統 §7.4 的 `NoteList`），
+ * 釋義只留在就地彈層裡，版面更乾淨。
  */
 import { computed } from 'vue';
 import type { ReaderNote, ReaderPassage } from '../../lib/api.ts';
 import { chineseNumber } from '../../lib/format.ts';
-import NoteList from './NoteList.vue';
 import NoteMark from './NoteMark.vue';
 import PlainText from './PlainText.vue';
 
@@ -16,29 +18,22 @@ const props = defineProps<{
   showPlain: boolean;
   showNotes: boolean;
   flash: boolean;
-  /** 搜尋命中詞（在正文裡標成 <mark>） */
-  terms: string[];
 }>();
 
 interface Segment {
   text: string;
-  kind: 'plain' | 'note' | 'hit';
+  kind: 'plain' | 'note';
   note?: ReaderNote;
 }
 
-/** 依「夾注詞 → 搜尋命中詞」的優先序把正文切成片段（長的詞先比對）。 */
+/** 把正文按夾注詞切成片段（長的詞先比對）。 */
 const segments = computed<Segment[]>(() => {
   const text = props.passage.text;
-  const anchors: { word: string; kind: 'note' | 'hit'; note?: ReaderNote }[] = [];
+  const anchors: { word: string; kind: 'note'; note?: ReaderNote }[] = [];
   // 「夾註」關掉時正文要回到乾淨的原文（夾注詞不標記、下方清單也不顯示）——兩者由同一個開關控制。
   if (props.showNotes) {
     for (const note of props.passage.notes) {
       if (note.word !== '') anchors.push({ word: note.word, kind: 'note', note });
-    }
-  }
-  for (const term of props.terms) {
-    if (term.length >= 2 && !anchors.some((anchor) => anchor.word === term)) {
-      anchors.push({ word: term, kind: 'hit' });
     }
   }
   anchors.sort((a, b) => b.word.length - a.word.length);
@@ -86,12 +81,10 @@ const segments = computed<Segment[]>(() => {
       </span>
       <template v-for="(segment, index) in segments" :key="index">
         <NoteMark v-if="segment.kind === 'note' && segment.note !== undefined" :note="segment.note" />
-        <mark v-else-if="segment.kind === 'hit'" class="mark-hit">{{ segment.text }}</mark>
         <span v-else>{{ segment.text }}</span>
       </template>
     </p>
 
     <PlainText v-if="showPlain && passage.plain !== null && passage.plain !== ''" :text="passage.plain" />
-    <NoteList v-if="showNotes && passage.notes.length > 0" :notes="passage.notes" />
   </article>
 </template>

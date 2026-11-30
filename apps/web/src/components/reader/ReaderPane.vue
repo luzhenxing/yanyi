@@ -3,7 +3,7 @@
  * 閱讀區（設計系統 §7.4、§8.3）：天頭（回目，上下金線）→ 工具列 → 段落列表 → 地腳。
  * 內文用 font-serif text-md、行長 .measure-text（35–40 全角字）、段落間距 space-y-4；不做豎排。
  */
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ChapterDetail } from '../../lib/api.ts';
 import { chapterTitleBody } from '../../lib/format.ts';
 import { useScript } from '../../lib/script.ts';
@@ -15,7 +15,6 @@ import ReaderToolbar from './ReaderToolbar.vue';
 const props = defineProps<{
   detail: ChapterDetail;
   flashSeq: number | null;
-  terms: string[];
   showPlain: boolean;
   showNotes: boolean;
   hasPrevious: boolean;
@@ -35,6 +34,41 @@ const plainAvailable = computed(() =>
 const reviewedCount = computed(
   () => props.detail.passages.filter((passage) => passage.plainReviewed === 1).length,
 );
+
+/**
+ * 工具列是否已黏在站點 header 下方：哨兵 div 就貼在工具列前方，它的頂端越過 header 高度即代表黏住
+ * （header 高度由 SiteHeader 寫進 --site-header-h）。黏住時工具列淡入實心底與下緣線，見 ReaderToolbar。
+ */
+const sentinel = ref<HTMLElement | null>(null);
+const stuck = ref(false);
+
+function updateStuck(): void {
+  const element = sentinel.value;
+  if (element === null) return;
+  const headerHeight = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--site-header-h'),
+  );
+  const limit = Number.isFinite(headerHeight) ? headerHeight : 0;
+  stuck.value = element.getBoundingClientRect().top <= limit + 0.5;
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', updateStuck, { passive: true });
+  window.addEventListener('resize', updateStuck);
+  updateStuck();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateStuck);
+  window.removeEventListener('resize', updateStuck);
+});
+
+watch(
+  () => props.detail.chapter.no,
+  () => {
+    void nextTick(updateStuck);
+  },
+);
 </script>
 
 <template>
@@ -48,8 +82,13 @@ const reviewedCount = computed(
       <GoldRule />
     </div>
 
+    <!-- 工具列吸頂偵測用哨兵（零高，不影響版面） -->
+    <div ref="sentinel" aria-hidden="true" class="h-0"></div>
+
     <ReaderToolbar
       :chapter-no="detail.chapter.no"
+      :chapter-title="chapterTitleBody(detail.chapter.title)"
+      :stuck="stuck"
       :has-previous="hasPrevious"
       :has-next="hasNext"
       :plain="showPlain"
@@ -68,7 +107,6 @@ const reviewedCount = computed(
         :show-plain="showPlain"
         :show-notes="showNotes"
         :flash="flashSeq === passage.seq"
-        :terms="terms"
       />
     </div>
 

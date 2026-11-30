@@ -86,6 +86,15 @@
     padding-inline: 0.125rem;
   }
 
+  /* §7.4 夾注標記的垂直位置：與正文垂直居中。
+     原本用 align-super，實測標記中心比正文行中心高 3.6px（看起來像上標）；
+     2026-11-30 依使用者要求改成居中。候選值逐一實測：super -3.56px、middle +2.52px、
+     baseline +3.09px、3px +0.09px → 採 3px；寫成 0.25em 是因為 vertical-align 的 em
+     以「元素自己的字級」為準（標記是 text-xs 12px，0.25em = 3px），這樣改字級也不用重調。 */
+  .note-mark {
+    vertical-align: 0.25em;
+  }
+
   /* §7.4 定位閃爍：只動 background-color */
   .flash {
     animation: flash-bg 1200ms var(--ease-out-paper) 1;
@@ -181,16 +190,19 @@
     max-width: 38em;
   }
 
-  /* 原文正文行長：38em 必須以正文 17px（--text-md）計算＝約 646px ≈ 38 全角字。
-     .measure-text 的 em 落在界面基準 15px 上（＝570px），原文頁每行只有 33.5 字，低於 §4.2 的 35–40。 */
+  /* 原文正文：跟著閱讀卡片走（卡片已對齊全站容器的右緣），不再另設 38em 上限。
+     2026-11-27 用 38em（646px）是為了守 §4.2 的 35–40 字行長，但卡片撐滿後正文兩側會各留
+     103px 空白（2026-11-30 使用者回報「文章两边留白太多」）→ 改為填滿卡片；在 ≤1024 的窄螢幕上
+     卡片內寬自然落在 38–40 字，只有寬螢幕才會拉長到 40 字以上。 */
   .measure-reading {
-    max-width: calc(38 * var(--text-md));
+    max-width: 100%;
   }
 
-  /* 原文閱讀卡片：寬度跟著正文行長走（＋左右內距 3rem＝PaperCard md 的 p-6×2）。
-     卡片若撐滿容器，內文右側會空出一大條（2026-11-27 使用者回報「空白太多」）。 */
+  /* 原文閱讀卡片：撐滿「目錄右側」剩下的寬度，讓原文頁的右緣跟其他頁一致。
+     2026-11-27 曾把卡片本身收窄成「正文行長 ＋ 內距」（646+48px），結果原文頁內容右緣比別頁
+     短了 158px（2026-11-30 使用者回報「原文的 width 和其他頁不一致」）。 */
   .reader-card {
-    max-width: calc(38 * var(--text-md) + 3rem);
+    width: 100%;
   }
 
   .measure-ui {
@@ -225,9 +237,22 @@
     }
   }
 
-  /* 原文頁工具列黏在站點 header 下方；高度由 SiteHeader 用 ResizeObserver 寫進 --site-header-h */
+  /* 原文頁工具列黏在站點 header 下方；高度由 SiteHeader 用 ResizeObserver 寫進 --site-header-h。
+     黃底常駐（`bg-paper-300/95`，與站點 header 同色）。左右寬度隨黏頂狀態變化，寫在 ReaderToolbar 的 class 上：
+     未黏頂時 `-mx-1 px-1`（與正文同欄、兩側各留白 —— 2026-11-30 使用者指定要這個樣子），
+     黏頂後 `-mx-5 md:-mx-6`（出血到卡片邊緣，免得正文從兩側白邊底下穿過去）。
+     黏頂後另外淡入中間的回目與一層極淡陰影（150ms 漸變）。 */
   .toolbar-sticky {
     top: var(--site-header-h);
+    transition:
+      background-color var(--dur-fast) var(--ease-out-paper),
+      border-color var(--dur-fast) var(--ease-out-paper),
+      box-shadow var(--dur-fast) var(--ease-out-paper);
+  }
+
+  /* 黏頂後加一層極淡陰影（底色維持紙黃）。 */
+  .toolbar-stuck {
+    box-shadow: var(--shadow-e1);
   }
 
   .tracking-kai {
