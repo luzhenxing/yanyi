@@ -40,14 +40,17 @@
   --font-kai: 'LXGW WenKai TC', 'KaiTi', 'STKaiti', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* 字階 */
-  --text-xs: 0.75rem;
+  /* 字階（2026-11-30 依使用者要求整體上調，界面基準由 15px 改為 16px：
+     xs 12→13、sm 13→14、base 15→16、md（正文）17→18；lg 以上本來就大，維持不動。
+     因為全站字級都走這組 token，調這裡就等於全站一起放大；間距用的是獨立的 rem 尺度，
+     所以只有文字變大，盒子尺寸／間距不受影響。） */
+  --text-xs: 0.8125rem;
   --text-xs--line-height: 1.6;
-  --text-sm: 0.8125rem;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.7;
-  --text-base: 0.9375rem;
+  --text-base: 1rem;
   --text-base--line-height: 1.75;
-  --text-md: 1.0625rem;
+  --text-md: 1.125rem;
   --text-md--line-height: 1.9;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75;

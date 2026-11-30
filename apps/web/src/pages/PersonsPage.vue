@@ -212,7 +212,7 @@ watch(personId, sync);
             沒有在原文中比對到這位人物的段落。
           </p>
           <p v-else-if="detail.passages.length >= 60" class="text-xs text-ink-500">
-            出場次數較多，這裡只列前 60 段（依回號排序）；完整清單可用原文搜尋人名。
+            出場次數較多，這裡只列前 60 段（依回號排序）；想知道其餘出處可以直接問答。
           </p>
           <ul v-else class="flex flex-col gap-3">
             <li
@@ -244,7 +244,7 @@ watch(personId, sync);
               <ScriptText :text="question" />
             </Chip>
           </div>
-          <p class="text-xs text-ink-500">回答一律帶出處；資料庫裡沒有的內容會直接說「資料裡沒找到」。</p>
+          <p class="text-xs text-ink-500">回答會附上原文出處。</p>
         </PaperCard>
       </template>
     </template>

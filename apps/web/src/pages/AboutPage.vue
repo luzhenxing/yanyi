@@ -17,7 +17,7 @@ const coverage = computed(() => {
     <header class="flex flex-col gap-2">
       <h1 class="font-serif text-2xl text-ink-900">關於本站</h1>
       <p class="text-base text-ink-700 measure-ui">
-        一個可以查證的《三國演義》知識庫：回答只依據庫中原文，逐條附出處；查不到就直說。
+        一個可以查證的《三國演義》知識庫：回答都標明出自哪一回，方便你回原文核對。
       </p>
     </header>
 
@@ -34,7 +34,7 @@ const coverage = computed(() => {
       <h2 class="font-serif text-lg text-ink-900">回答是怎麼來的</h2>
       <ol class="mt-2 flex list-decimal flex-col gap-1 pl-5 text-base text-ink-700 measure-ui">
         <li>把問題同時用關鍵字（FTS5）與語意（向量）檢索，融合排序取前幾段原文。</li>
-        <li>檢索不到任何片段時不呼叫模型，直接回「資料裡沒找到」。</li>
+        <li>檢索不到相關原文時不會硬生成答案，而是直接告訴你沒有找到。</li>
         <li>有片段時把片段當唯一依據生成回答，並核對回答提到的回號與引文是否真的在片段裡。</li>
         <li>核對不通過就把結論降級成「不確定」，並在使用者看不到的地方記錄下來。</li>
       </ol>

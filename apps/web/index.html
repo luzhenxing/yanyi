@@ -10,13 +10,20 @@
     />
     <link rel="icon" href="data:," />
     <script>
-      // 首屏渲染前套用繁簡與主題偏好，避免閃爍（設計系統 §10）
+      // 首屏渲染前套用繁簡與主題偏好，避免閃爍（設計系統 §10、§3.5）
       (function () {
         try {
           var s = localStorage.getItem('sg.script');
           if (s === 's' || s === 't') document.documentElement.dataset.script = s;
+          // 沒存過偏好就跟隨系統深色設定（使用者按過按鈕後就以自己的選擇為準）
           var t = localStorage.getItem('sg.theme');
-          if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+          if (t !== 'dark' && t !== 'light') {
+            t =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          }
+          document.documentElement.dataset.theme = t;
         } catch (err) {
           /* 私密模式下 localStorage 可能不可用，忽略即可 */
         }

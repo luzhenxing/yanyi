@@ -17,7 +17,7 @@
 
 1. **紙墨朱三色制**：底色只有紙系（暖白到米黃），文字只有墨系（深褐到淺褐），強調只用朱紅（印章/主操作/出處），金色只做線與裝飾。**不引入藍、紫、綠等冷色作為品牌色**（語義色除外，見 §3.4）。
 2. **樣式全部出自 token**：顏色、字號、行高、間距、圓角、陰影、時長一律取 token。組件文件裡出現 `#` 開頭的色值即為不合格。
-3. **古為骨、今為肉**：古籍元素（雙線框、印章、天頭地腳、界行、魚尾）只做「骨架級」裝飾，密度低、對比剋制；正文排版按現代標準（行長 35–40 全角字、行高 1.9、字號 ≥17px），不為了「像古書」犧牲可讀性。
+3. **古為骨、今為肉**：古籍元素（雙線框、印章、天頭地腳、界行、魚尾）只做「骨架級」裝飾，密度低、對比剋制；正文排版按現代標準（行長 35–40 全角字、行高 1.9、字號 ≥18px），不為了「像古書」犧牲可讀性。
 
 ---
 
@@ -134,15 +134,17 @@ apps/web/src/design/
 
 | Token | 大小 / 行高 | 用途 |
 | --- | --- | --- |
-| `text-xs` | 12 / 1.6 | 角標、印章小字（不承載必要信息） |
-| `text-sm` | 13 / 1.7 | 元信息、chip、表格輔助 |
-| `text-base` | 15 / 1.75 | 界面正文（按鈕、表單、卡片說明） |
-| `text-md` | 17 / 1.9 | **原文段落正文**、聊天回答 |
+| `text-xs` | 13 / 1.6 | 角標、印章小字（不承載必要信息） |
+| `text-sm` | 14 / 1.7 | 元信息、chip、表格輔助 |
+| `text-base` | 16 / 1.75 | 界面正文（按鈕、表單、卡片說明）＝全站基準 |
+| `text-md` | 18 / 1.9 | **原文段落正文**、聊天回答 |
 | `text-lg` | 20 / 1.75 | 卡片標題（h3）、段落小標 |
 | `text-xl` | 24 / 1.6 | 區塊標題（h2） |
 | `text-2xl` | 30 / 1.4 | 頁面標題（h1） |
 | `text-3xl` | 38 / 1.3 | 書架頁品牌區/首頁大字 |
 | `text-4xl` | 46 / 1.2 | 僅首頁 hero（其他頁面不用） |
+
+> 2026-11-30 依使用者要求整體上調：界面基準由 15px 改 16px（`xs` 12→13、`sm` 13→14、`md` 17→18）；`lg` 以上維持不動。
 
 **行長**：原文與回答區控制在 **35–40 個全角字**（約 `max-w-[38em]`）；界面文字更寬（`max-w-[46em]`）。
 **字距**：正文 `tracking-normal`；標題（`font-kai`）`tracking-[0.08em]`；印章 `tracking-[0.15em]`。
@@ -216,11 +218,11 @@ apps/web/src/design/
   --font-sans:  "Noto Sans TC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-kai:   "LXGW WenKai TC", "KaiTi", "STKaiti", serif;
 
-  /* 字階 */
-  --text-xs: 0.75rem;   --text-xs--line-height: 1.6;
-  --text-sm: 0.8125rem; --text-sm--line-height: 1.7;
-  --text-base: 0.9375rem; --text-base--line-height: 1.75;
-  --text-md: 1.0625rem; --text-md--line-height: 1.9;
+  /* 字階（2026-11-30 整體上調，界面基準 16px） */
+  --text-xs: 0.8125rem; --text-xs--line-height: 1.6;
+  --text-sm: 0.875rem;  --text-sm--line-height: 1.7;
+  --text-base: 1rem;    --text-base--line-height: 1.75;
+  --text-md: 1.125rem;  --text-md--line-height: 1.9;
   --text-lg: 1.25rem;   --text-lg--line-height: 1.75;
   --text-xl: 1.5rem;    --text-xl--line-height: 1.6;
   --text-2xl: 1.875rem; --text-2xl--line-height: 1.4;
@@ -338,11 +340,11 @@ body {
 | `ChapterCatalog` | 左欄（桌面 240px，移動端抽屜）。標題「目錄 / 共 120 回」+ `ChapterCatalogItem` 列表；當前回 `bg-paper-200` + 左側 3px `seal-600` 豎線。 |
 | `ChapterCatalogItem` | 兩行：`第 N 回`（`font-kai text-sm text-seal-600`）+ 回目（`font-serif text-base`，可兩行折行）。觸控高度 ≥44px。 |
 | `ReaderPane` | 右欄。頂部 `ReaderToolbar`，內文 `font-serif text-md`，行長 `max-w-[38em]`，段間距 `space-y-4`；**不做豎排**。 |
-| `ReaderToolbar` | 左：「白話」「夾註」兩個 `Toggle`；右：上一回/下一回（`Button ghost sm`，含 `ChevronLeft/Right`）。sticky 在 ReaderPane 頂部（`z-10`，`bg-paper-300/95`）。 |
+| `ReaderToolbar` | 左：「白話」「夾註」兩個 `Toggle`；中：當前回目（未黏頂時透明，黏頂後 150ms 淡入；<`lg` 只顯示「第 N 回」）；右：上一回/下一回（`Button ghost sm`，含 `ChevronLeft/Right`）。sticky 在 ReaderPane 頂部（`z-10`，`top: var(--site-header-h)`），**黃底常駐**（`bg-paper-300/95` + `backdrop-blur-sm`，與站點 header 同色）。**2026-11-30 依使用者要求改造**：未黏頂時維持 `-mx-1 px-1`（與正文同欄、兩側各留白 —— 使用者指定這個樣張）；黏頂後改 `-mx-5 md:-mx-6`（配 `px-5 md:px-6`）**出血到卡片左右邊緣**，免得正文從兩側白邊底下穿過（兩種狀態的內容水平位置相同、切換時不跳動）；黏頂後由 JS 在 sentinel 越過 `--site-header-h` 時加 `.toolbar-stuck`（只加一層 `shadow-e1`，底色仍是黃），底色/邊框/陰影走 `transition 150ms`。 |
 | `PassageBlock` | 原文段落：`<p>`；段首 `PassageNo`（`font-kai text-sm text-ink-400`，如「一」，`aria-hidden`，供視覺分段）；hover `bg-paper-200/60`；`flash` 態：`@keyframes` 由 `rgba(201,163,92,.55)` 淡出 1.2s（僅用 `background-color` 動畫，尊重 reduced-motion）；`scroll-margin-top: 96px`（避免被 sticky 頭遮住）。 |
 | `PassageNo` | 中文序號（一、二、三…），`tabular-nums` 不需要（中文）。 |
-| `NoteMark` | 夾注標記：`inline-block text-xs text-seal-600 border border-seal-600/35 rounded-xs px-1 mx-0.5 align-super cursor-help`；點擊/聚焦打開 `NotePopover`（詞 + 拼音 + 釋義）；`aria-describedby` 指向彈層內容。 |
-| `NoteList` | 段落下方彙總的夾注列表（開啟「夾註」時顯示）：`text-sm text-ink-500`，每條「詞（拼音）：釋義」。 |
+| `NoteMark` | 夾注標記：`note-mark mx-0.5 inline-block text-xs text-seal-600 border border-seal-600/35 rounded-xs px-1 cursor-help`；**滑入（hover，含 150ms 緩衝）或點擊/聚焦**打開 `NotePopover`（詞 + 拼音 + 釋義）；`aria-describedby` 指向彈層內容。（2026-11-30 依使用者要求加上 hover 開啟，點擊/鍵盤照舊；同日把原本的 `align-super` 改成 `.note-mark { vertical-align: 0.25em }`（em 以標記自己的 12px 字級為準＝3px）—— 實測 `align-super` 會讓標記中心比正文行中心高 3.56px，3px 量到 +0.09px，與正文垂直居中。） |
+| `NoteList` | ~~段落下方彙總的夾注列表（開啟「夾註」時顯示）~~ **2026-11-30 依使用者要求移除**：開啟「夾註」時只在正文就地標記，段落下方不再彙總列表（`NoteList.vue` 已刪除）。 |
 | `PlainText` | 白話區：`border-l-[3px] border-gold-500 bg-gold-300/25 px-3 py-2 text-base text-ink-700 rounded-xs`，左側有「白話」小標籤；`reviewed=0` 時右上角掛 `ReviewBadge`。 |
 
 ### 7.5 索引（人物/典故/名句/年表）

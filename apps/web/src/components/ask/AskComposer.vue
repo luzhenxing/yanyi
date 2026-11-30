@@ -52,8 +52,6 @@ function onKeydown(event: KeyboardEvent): void {
         {{ streaming ? '生成中' : '發問' }}
       </Button>
     </div>
-    <p class="text-xs text-ink-500">
-      Enter 送出、Shift+Enter 換行。回答一律附出處；資料裡沒有依據時會直接說「資料裡沒找到」。
-    </p>
+    <p class="text-xs text-ink-500">Enter 送出，Shift+Enter 換行。</p>
   </form>
 </template>

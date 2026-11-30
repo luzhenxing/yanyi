@@ -4,6 +4,7 @@ import { useMediaQuery } from '../../lib/useMediaQuery.ts';
 import MobileNav from './MobileNav.vue';
 import ScriptToggle from './ScriptToggle.vue';
 import SiteNav from './SiteNav.vue';
+import ThemeToggle from './ThemeToggle.vue';
 import Wordmark from './Wordmark.vue';
 
 const isNarrow = useMediaQuery('(max-width: 767px)');
@@ -50,6 +51,7 @@ onBeforeUnmount(() => {
         <SiteNav v-if="showInlineNav" />
         <MobileNav v-else />
         <ScriptToggle />
+        <ThemeToggle />
       </div>
     </div>
   </header>

@@ -34,7 +34,7 @@ const PRESETS = [
     <EmptyState
       v-if="messages.length === 0"
       title="問《三國演義》裡的任何事"
-      description="回答只依據庫中的原文與 AI 整理的索引，逐條附上出處；若資料裡沒有依據，會直接說「資料裡沒找到」。"
+      description="人物、典故或某段情節，想到什麼就問什麼。每則回答都附上原文出處。"
     >
       <template #icon>
         <span class="font-kai tracking-seal text-3xl text-ink-400">問</span>

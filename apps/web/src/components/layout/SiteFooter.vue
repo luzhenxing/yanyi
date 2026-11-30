@@ -31,7 +31,7 @@ const { meta } = useMeta();
         <section class="space-y-2">
           <h2 class="font-serif text-lg text-ink-700">關於本站</h2>
           <p class="text-sm text-ink-500">
-            問答由語言模型生成，一律附出處；若資料中沒有依據，會直接回覆「資料裡沒找到」而不編造。
+            問答由語言模型依書中原文生成，每則回答都附上出處，方便你回原文查證。
           </p>
           <RouterLink to="/about" class="text-sm text-seal-600 underline-offset-2 hover:underline">
             閱讀完整說明
