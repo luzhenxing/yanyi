@@ -32,5 +32,7 @@ Thumbs.db
 
 # 規劃過程的臨時記錄（brainstorm 會話與視覺稿）
 .superpowers/
+# 並行 agent（workbuddy）的工作筆記，不屬於產品內容
+.workbuddy/
 logs/
 data/backups/
