@@ -135,8 +135,10 @@ onMounted(async () => {
 <template>
   <section class="flex flex-col gap-6">
     <header class="flex flex-col gap-2">
-      <h1 class="font-serif text-3xl text-ink-900">探索</h1>
-      <p class="text-md text-ink-700 measure-ui">
+      <h1 class="page-title">探索</h1>
+      <span class="rule-seal" aria-hidden="true"></span>
+      <!-- 頁面導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
+      <p class="text-md text-ink-700">
         以公版毛本原文為底：從上次讀到的地方接著讀，或沿人物、典故與年表逛進這部書。有問題也可以直接問。
       </p>
     </header>

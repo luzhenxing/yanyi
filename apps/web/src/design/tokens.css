@@ -3,23 +3,25 @@
  * 業務組件只准使用這裡生成的工具類；組件內出現 `#` 開頭色值即不合格。
  */
 @theme {
-  /* 紙（背景系） */
-  --color-paper-50: #fffdf6;
-  --color-paper-100: #f9f3e6;
-  --color-paper-200: #f3e9d4;
-  --color-paper-300: #efe3cc;
-  --color-paper-400: #e6d6b8;
+  /* 紙（背景系）—— 2026-12-01 依設計庫 `ui-ux-pro-max` 的「E-Ink / Paper」條目調整：
+     底改成接近紙白的暖灰白（原本的米黃太濃，卡片與底色幾乎同值 → 整頁看起來是一塊平色），
+     卡片回到 1px 細線、不要投影與漸層，靠對比而不是靠陰影。 */
+  --color-paper-50: #fdfbf7;
+  --color-paper-100: #f7f3e9;
+  --color-paper-200: #f1ece1;
+  --color-paper-300: #f3eee3;
+  --color-paper-400: #e9e3d5;
 
-  /* 墨（文字系） */
-  --color-ink-900: #2b2317;
-  --color-ink-700: #4a3c28;
-  --color-ink-500: #6b573c;
-  --color-ink-400: #8b7754;
+  /* 墨（文字系）：壓到近黑拉開對比（E-Ink 條目要求高對比閱讀） */
+  --color-ink-900: #1a1a1a;
+  --color-ink-700: #3c362c;
+  --color-ink-500: #6b6355;
+  --color-ink-400: #8b8375;
 
-  /* 線與朱 */
-  --color-line-200: #e8dcc2;
-  --color-line-300: #d8c4a0;
-  --color-line-500: #b99a63;
+  /* 線與朱：線改成暖灰（不再是金褐），朱紅留著當唯一強調 */
+  --color-line-200: #e7e1d3;
+  --color-line-300: #d9d2c2;
+  --color-line-500: #bfb49c;
   --color-seal-700: #7a241b;
   --color-seal-600: #8d2b20;
   --color-seal-500: #a1362a;

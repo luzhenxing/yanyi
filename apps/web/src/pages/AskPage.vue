@@ -79,11 +79,10 @@ const coverage = computed(() => {
     <!-- 空態：Hero 落地頁 -->
     <template v-if="!started">
       <header class="flex flex-col items-center gap-3 pt-4 text-center md:pt-10">
-        <RouterLink to="/about" class="font-kai tracking-seal text-sm text-seal-600 hover:text-seal-700">
-          帶出處的《三國演義》問答
-        </RouterLink>
-        <h1 class="font-serif text-3xl leading-snug text-ink-900 md:text-4xl">問這部書裡的任何事</h1>
-        <p class="measure-ui text-base text-ink-700">
+        <RouterLink to="/about" class="eyebrow-seal hover:bg-seal-700"> 帶出處的《三國演義》問答 </RouterLink>
+        <h1 class="page-title page-title--hero">問這部書裡的任何事</h1>
+        <!-- 首屏導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
+        <p class="text-base text-ink-700">
           人物性格、典故來歷、某段情節，都可以直接問。每則回答都附上原文出處，方便你回原文查證。
         </p>
       </header>
@@ -149,7 +148,7 @@ const coverage = computed(() => {
     <!-- 問答態：對話流 + 出處聯動 -->
     <template v-else>
       <div class="flex items-center justify-between gap-2">
-        <h1 class="font-serif text-2xl text-ink-900">問答</h1>
+        <h1 class="page-title">問答</h1>
         <Button variant="ghost" size="sm" @click="reset()">清空</Button>
       </div>
 

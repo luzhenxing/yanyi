@@ -36,7 +36,10 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <form class="flex flex-col gap-2" @submit.prevent="submit">
     <label v-if="props.label !== ''" class="text-sm text-ink-500" for="ask-input">{{ props.label }}</label>
-    <div class="flex items-end gap-2">
+    <!-- 使用者 2026-12-04 反映「輸入框比按鈕高、沒對齊」：
+         讓按鈕自己撐成跟輸入框一樣高（輸入框長高時按鈕跟著長），
+         用 h-auto 蓋掉 Button 的固定 h-10（實測有效，見 docs/ 驗證記錄）。 -->
+    <div class="flex items-stretch gap-2">
       <textarea
         id="ask-input"
         v-model="value"
@@ -47,7 +50,13 @@ function onKeydown(event: KeyboardEvent): void {
         class="min-h-11 w-full resize-y rounded-sm border border-line-500 bg-paper-50 px-3 py-2 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 disabled:opacity-50"
         @keydown="onKeydown"
       />
-      <Button type="submit" variant="primary" :loading="streaming" :disabled="disabled">
+      <Button
+        class="h-auto self-stretch"
+        type="submit"
+        variant="primary"
+        :loading="streaming"
+        :disabled="disabled"
+      >
         <Send :size="16" aria-hidden="true" />
         {{ streaming ? '生成中' : '發問' }}
       </Button>

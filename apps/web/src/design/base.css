@@ -22,18 +22,34 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--color-paper-300);
+    /* E-Ink 方向：底色用深一檔的紙（header 仍 paper-300 → 標題列淺、頁面深、卡片白） */
+    background-color: var(--color-paper-400);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
-    /* 紙紋：兩層極淡漸層 + 一層橫紋，深色模式自動減弱 */
+    /* 紙紋：一層極淡噪點 + 兩層細紋（不要大面積漸層／暗角，只留紙的顆粒感） */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(0deg, var(--paper-grain-2) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, var(--paper-grain-3) 0 1px, transparent 1px 6px);
+    background-repeat: repeat, repeat, repeat;
+    background-size:
+      140px 140px,
+      auto,
+      auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 深色模式：去掉噪點（暗底加噪點會發灰），只留原本的淡紋 */
+  [data-theme='dark'] body {
     background-image:
       radial-gradient(1200px 600px at 15% -10%, var(--paper-grain-1), transparent 60%),
       repeating-linear-gradient(0deg, var(--paper-grain-2) 0 1px, transparent 1px 4px),
       repeating-linear-gradient(90deg, var(--paper-grain-3) 0 1px, transparent 1px 6px);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    background-repeat: no-repeat, repeat, repeat;
+    background-size: auto;
   }
 
   img,
@@ -95,6 +111,23 @@
     background-color: var(--color-paper-50);
     border: 1px solid var(--color-line-500);
     border-radius: var(--radius-sm);
+  }
+
+  /* 可點的東西一律要有「手」的游標（使用者 2026-12-04 要求）。
+     Tailwind v4 的 preflight 把 button 的游標設成 default（跟隨瀏覽器原生行為），
+     所以整站的按鈕、開關、分頁、原生的連結都得在這裡補回來；
+     純文字的 <a>（沒有 href）與停用中的按鈕不算可點，維持箭頭。 */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='link'],
+  [role='switch']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='radio']:not([aria-disabled='true']),
+  [role='menuitem'],
+  summary,
+  select {
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: reduce) {

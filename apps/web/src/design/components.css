@@ -16,6 +16,8 @@
       var(--shadow-e2);
   }
 
+  /* E-Ink 方向（2026-12-01）：卡片用 1px 細線界定，不用投影、不用漸層——
+     靠「紙白底 vs 更白的卡 vs 近黑字」的對比拉層次，而不是靠陰影。 */
   .paper-card--plain {
     border: 1px solid var(--color-line-300);
   }
@@ -23,6 +25,48 @@
   .paper-card--inset {
     background-color: var(--color-paper-100);
     border: 0;
+  }
+
+  /* 頁面標題（E-Ink 方向）：襯線加粗、字距收緊，比原本的 30px 高一級就好——
+     這個方向要的是「安靜的書頁」，不是海報。 */
+  .page-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--color-ink-900);
+  }
+
+  .page-title--hero {
+    font-size: 2.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .page-title,
+    .page-title--hero {
+      font-size: 1.875rem;
+    }
+  }
+
+  /* 標題下的朱紅短線（刻本裡書名下的界欄感） */
+  .rule-seal {
+    display: block;
+    width: 44px;
+    height: 3px;
+    background-color: var(--color-seal-600);
+  }
+
+  /* 眉標做成小朱印：一頁只留一個高飽和色塊，用來錨住視線 */
+  .eyebrow-seal {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    background-color: var(--color-seal-600);
+    color: var(--color-paper-50);
+    font-family: var(--font-kai);
+    letter-spacing: 0.15em;
+    border-radius: var(--radius-xs);
   }
 
   /* §8.2 印章 */
@@ -44,6 +88,14 @@
   .search-input::-webkit-search-cancel-button,
   .search-input::-webkit-search-decoration {
     display: none;
+  }
+
+  /* 長字串（網址、上游錯誤訊息裡的 request id、無空白的連續英數）不斷行時會把
+   * 整個版面撐寬（2026-12-01 審計：375 下 `/ask` 被撐到 629px、整頁被縮到 0.59 倍）。
+   * `anywhere` 讓瀏覽器在必要時於字元間斷行，且計入 min-content 寬度。 */
+  .wrap-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* 金色細分隔線 */
