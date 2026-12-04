@@ -34,5 +34,7 @@ Thumbs.db
 .superpowers/
 # 並行 agent（workbuddy）的工作筆記，不屬於產品內容
 .workbuddy/
+# workbuddy 把本目錄登記成 web 應用時寫的標記檔（與 .workbuddy/applications.yaml 配套）
+.wbapp_*.genie
 logs/
 data/backups/
