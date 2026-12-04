@@ -264,6 +264,28 @@ describe('server：/api/ask 契約', () => {
     );
   });
 
+  it('上游原始報錯不外洩：只回我們自己的說法', async () => {
+    // 2026-12-01：上游 401 的原文（含 request id）曾整串原樣送到使用者眼前，
+    // 而且同一段文字還被前端渲染兩遍（見 AssistantMessage.vue 的修正）。
+    const upstream =
+      'chat 調用失敗：HTTP 401 {"error":{"code":"","message":"Invalid token (request id: 202612011108444502716148268d9d6b4ASvcft)","type":"new_api_error"}}';
+    await withServer(
+      async (app) => {
+        const response = await app.inject({
+          method: 'POST',
+          url: '/api/ask',
+          payload: { question: HIT_QUESTION },
+        });
+
+        assert.equal(response.statusCode, 502);
+        const message = response.json<{ error: { code: string; message: string } }>().error.message;
+        assert.doesNotMatch(message, /Invalid token|request id|20261201110844|new_api_error/);
+        assert.match(message, /模型服務/);
+      },
+      { chatRunner: failingRunner(new ChatError(upstream, 401)) },
+    );
+  });
+
   it('問題過長回 400', async () => {
     await withServer(async (app) => {
       const response = await app.inject({
@@ -280,6 +302,63 @@ describe('server：/api/ask 契約', () => {
       const response = await app.inject({ method: 'GET', url: '/api/nope' });
       assert.equal(response.statusCode, 404);
       assert.equal(response.json<{ error: { code: string } }>().error.code, 'not_found');
+    });
+  });
+});
+
+describe('server：/api/feedback（使用者主動回報）', () => {
+  it('寫進 feedback 表並回 id', async () => {
+    await withServer(async (app, store) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/feedback',
+        headers: { 'user-agent': 'node-test' },
+        payload: {
+          kind: 'error',
+          code: 'chat_failed',
+          message: '模型服務暫時無法使用，請稍後再試',
+          question: '空城計是怎麼回事？',
+          page: '/ask',
+        },
+      });
+
+      assert.equal(response.statusCode, 200);
+      assert.deepEqual(response.json(), { ok: true, id: 1 });
+
+      const rows = store.listFeedback();
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0]?.kind, 'error');
+      assert.equal(rows[0]?.code, 'chat_failed');
+      assert.equal(rows[0]?.question, '空城計是怎麼回事？');
+      assert.equal(rows[0]?.page, '/ask');
+      assert.equal(rows[0]?.userAgent, 'node-test');
+    });
+  });
+
+  it('錯誤回報沒有內容時回 400', async () => {
+    await withServer(async (app, store) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/feedback',
+        payload: { kind: 'error' },
+      });
+
+      assert.equal(response.statusCode, 400);
+      assert.equal(response.json<{ error: { code: string } }>().error.code, 'bad_request');
+      assert.equal(store.listFeedback().length, 0);
+    });
+  });
+
+  it('過長內容截斷後仍寫入（避免有人塞整本書）', async () => {
+    await withServer(async (app, store) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/feedback',
+        payload: { kind: 'other', message: 'x'.repeat(900) },
+      });
+
+      assert.equal(response.statusCode, 200);
+      assert.equal(store.listFeedback()[0]?.message?.length, 500);
     });
   });
 });

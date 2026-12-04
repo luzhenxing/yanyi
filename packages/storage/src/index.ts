@@ -9,6 +9,8 @@ import type {
   ChunkKind,
   ChunkRow,
   EmbeddingRow,
+  FeedbackListRow,
+  FeedbackRow,
   KnnHitRow,
   MetaCounts,
   NoteRow,
@@ -89,6 +91,12 @@ const PASSAGE_UPSERT = `INSERT INTO passages(id, chapter_no, seq, text, text_s, 
 
 const ASK_LOG_INSERT = `INSERT INTO ask_log(created_at, question, hits, mode, latency_ms, prompt_tokens, completion_tokens)
   VALUES (@createdAt, @question, @hits, @mode, @latencyMs, @promptTokens, @completionTokens)`;
+
+const FEEDBACK_INSERT = `INSERT INTO feedback(created_at, kind, code, message, question, page, user_agent)
+  VALUES (@createdAt, @kind, @code, @message, @question, @page, @userAgent)`;
+
+const FEEDBACK_SELECT = `SELECT id, created_at AS createdAt, kind, code, message, question, page, user_agent AS userAgent
+  FROM feedback ORDER BY id DESC LIMIT ?`;
 
 function upsertChapters(db: Database.Database, rows: ChapterRow[]): void {
   if (rows.length === 0) return;
@@ -307,6 +315,23 @@ export function openStore(opts: OpenStoreOptions): Store {
           promptTokens: row.promptTokens ?? null,
           completionTokens: row.completionTokens ?? null,
         });
+      },
+
+      addFeedback(row: FeedbackRow): number {
+        const info = db.prepare(FEEDBACK_INSERT).run({
+          createdAt: row.createdAt,
+          kind: row.kind,
+          code: row.code ?? null,
+          message: row.message ?? null,
+          question: row.question ?? null,
+          page: row.page ?? null,
+          userAgent: row.userAgent ?? null,
+        });
+        return Number(info.lastInsertRowid);
+      },
+
+      listFeedback(limit = 50): FeedbackListRow[] {
+        return db.prepare(FEEDBACK_SELECT).all(limit) as FeedbackListRow[];
       },
 
       replaceIndexData(data) {

@@ -59,6 +59,17 @@ interface AskBody {
   script?: unknown;
 }
 
+interface FeedbackBody {
+  kind?: unknown;
+  code?: unknown;
+  message?: unknown;
+  question?: unknown;
+  page?: unknown;
+}
+
+/** 使用者回報的欄位上限（避免有人塞整本書進來）。 */
+const FEEDBACK_MAX = { message: 500, question: 500, page: 300, code: 60, userAgent: 300 };
+
 interface HistoryTurn {
   role: 'user' | 'assistant';
   content: string;
@@ -212,6 +223,39 @@ export function buildServer(options: BuildServerOptions): FastifyInstance {
 
     if (headersSent) raw.end();
     return reply;
+  });
+
+  /**
+   * 使用者主動回報（頁面上的「回報問題」按鈕；m06004 要求的錯誤上報入口）。
+   * 只存使用者按下去時送來的內容，沒有任何自動上報；寫進 feedback 表由站長查。
+   */
+  app.post('/api/feedback', async (request, reply) => {
+    const body = (request.body ?? {}) as FeedbackBody;
+    const clip = (value: unknown, max: number): string | null => {
+      if (typeof value !== 'string') return null;
+      const trimmed = value.trim();
+      return trimmed === '' ? null : trimmed.slice(0, max);
+    };
+
+    const kind = body.kind === 'error' ? 'error' : 'other';
+    const message = clip(body.message, FEEDBACK_MAX.message);
+    const question = clip(body.question, FEEDBACK_MAX.question);
+    const page = clip(body.page, FEEDBACK_MAX.page);
+    const code = clip(body.code, FEEDBACK_MAX.code);
+    if (kind === 'error' && message === null && code === null) {
+      return reply.code(400).send({ error: { code: 'bad_request', message: '回報內容不能為空' } });
+    }
+
+    const id = store.addFeedback({
+      createdAt: new Date(options.now?.() ?? Date.now()).toISOString(),
+      kind,
+      code,
+      message,
+      question,
+      page,
+      userAgent: clip(request.headers['user-agent'], FEEDBACK_MAX.userAgent),
+    });
+    return { ok: true, id };
   });
 
   app.get('/api/chapters', async () => {

@@ -104,6 +104,20 @@ export interface AskLogRow {
   promptTokens?: number | null;
   completionTokens?: number | null;
 }
+export interface FeedbackRow {
+  createdAt: string;
+  /** 'error' = 回答失敗時的回報；'other' = 一般意見。 */
+  kind: 'error' | 'other';
+  code?: string | null;
+  message?: string | null;
+  question?: string | null;
+  page?: string | null;
+  userAgent?: string | null;
+}
+
+export interface FeedbackListRow extends FeedbackRow {
+  id: number;
+}
 export interface StoreStats {
   dbPath: string;
   schemaVersion: number;
@@ -287,6 +301,11 @@ export interface Store {
   /** 產品元信息計數（/api/meta） */
   metaCounts(): MetaCounts;
   logAsk(row: AskLogRow): void;
+
+  /** 使用者主動回報（頁面上的「回報問題」）；回傳新資料列 id。 */
+  addFeedback(row: FeedbackRow): number;
+  /** 給站長看的清單（新到舊）。 */
+  listFeedback(limit?: number): FeedbackListRow[];
 
   // M4 索引（seeds → 六張表；讀取供人物/典故/名句/年表頁）
   replaceIndexData(data: IndexData): void;

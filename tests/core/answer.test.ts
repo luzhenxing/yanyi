@@ -476,20 +476,32 @@ describe('answer：answerStream', () => {
     const last = events.at(-1);
     assert.equal(last?.type === 'error' ? last.code : '', 'chat_timeout');
     assert.equal(store.logged.length, 1);
-    assert.equal(store.logged[0]?.['mode'], 'not_found');
+    // 上游失敗記成 error 而不是 not_found：否則故障期間的拒答率統計會反而變好看
+    assert.equal(store.logged[0]?.['mode'], 'error');
   });
 
-  it('模型報錯吐 error(chat_failed) 並轉述訊息', async () => {
+  it('模型報錯吐 error(chat_failed)，但只給使用者看我們自己的說法', async () => {
     const store = new FakeStore();
     store.setHits([hit()]);
 
+    const upstream =
+      'chat 調用失敗：HTTP 401 {"error":{"message":"Invalid token (request id: 202612011108444502716148268d9d6b4ASvcft)"}}';
     const events = await collect(
-      answerStream(store, 'q', { chatRunner: failingRunner(new ChatError('chat 調用失敗：HTTP 401')) }),
+      answerStream(store, 'q', { chatRunner: failingRunner(new ChatError(upstream, 401)) }),
     );
 
     const last = events.at(-1);
     assert.equal(last?.type === 'error' ? last.code : '', 'chat_failed');
-    assert.match(last?.type === 'error' ? last.message : '', /HTTP 401/);
+    const message = last?.type === 'error' ? last.message : '';
+    // 前端看得到的話不含上游原文（auth 類失敗給專屬說法）
+    assert.match(message, /認證未通過/);
+    assert.doesNotMatch(message, /Invalid token|request id|new_api_error/);
+    // 原始細節留在 ask_log（hits 欄的 JSON 裡）供排查
+    const logged = JSON.parse(String(store.logged[0]?.['hits'])) as {
+      error?: { code?: string; message?: string };
+    };
+    assert.equal(logged.error?.message, upstream);
+    assert.equal(logged.error?.code, 'chat_failed');
   });
 
   it('空問題直接 bad_request，不檢索也不寫庫', async () => {

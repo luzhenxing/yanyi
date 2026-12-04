@@ -102,9 +102,40 @@ test('v2 遷移：把舊庫的 min_score 從設計原值 0.02 修成標定值', 
     try {
       assert.equal(store.stats().schemaVersion, 1);
       assert.equal(store.getSetting('min_score'), '0.02');
-      assert.deepEqual(store.migrate().applied, ['2']);
+      // v2＝閾值修正，v3＝feedback 表（2026-12-01 錯誤上報）
+      assert.deepEqual(store.migrate().applied, ['2', '3']);
       assert.equal(store.getSetting('min_score'), '0.014925');
       assert.equal(store.stats().schemaVersion, SCHEMA_VERSION);
+    } finally {
+      store.close();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('v3 遷移：老庫升上來之後就能寫 feedback', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'yanyi-mig3-'));
+  const path = join(dir, 'legacy.db');
+  try {
+    const old = openStore({ path });
+    old.setSetting('schema_version', '2');
+    old.close();
+
+    const store = openStore({ path, migrate: false });
+    try {
+      assert.deepEqual(store.migrate().applied, ['3']);
+      const id = store.addFeedback({
+        createdAt: '2026-12-01T00:00:00.000Z',
+        kind: 'error',
+        code: 'chat_failed',
+        message: '模型服務暫時無法使用，請稍後再試',
+        question: '空城計是怎麼回事？',
+        page: '/ask',
+        userAgent: 'node-test',
+      });
+      assert.equal(id, 1);
+      assert.equal(store.listFeedback()[0]?.question, '空城計是怎麼回事？');
     } finally {
       store.close();
     }

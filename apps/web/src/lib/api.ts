@@ -112,6 +112,28 @@ export function fetchMeta(signal?: AbortSignal): Promise<MetaResponse> {
   return getJson<MetaResponse>('/api/meta', signal);
 }
 
+export interface FeedbackPayload {
+  kind: 'error' | 'other';
+  code?: string | null;
+  message?: string | null;
+  question?: string | null;
+  page?: string | null;
+}
+
+/**
+ * 把使用者按下的「回報問題」送給伺服器（存進 feedback 表）。
+ * 只有使用者主動按下才會有這一筆，沒有任何自動上報。
+ */
+export async function reportFeedback(payload: FeedbackPayload): Promise<{ ok: true; id: number }> {
+  const response = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw await toApiError(response);
+  return (await response.json()) as { ok: true; id: number };
+}
+
 /* ---------- M3：原文閱讀 ---------- */
 
 export interface ChapterSummary {

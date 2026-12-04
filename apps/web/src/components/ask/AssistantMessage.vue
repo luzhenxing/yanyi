@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { Info, RotateCcw } from '@lucide/vue';
-import Button from '../base/Button.vue';
+import { Info } from '@lucide/vue';
 import ErrorBanner from '../base/ErrorBanner.vue';
 import ReviewBadge from '../base/ReviewBadge.vue';
 import ScriptText from '../base/ScriptText.vue';
@@ -21,7 +20,7 @@ const hasRefs = (): boolean => props.message.badChapterRefs.length > 0;
         <ReviewBadge v-if="message.mode === 'answered'" :reviewed="false" />
       </div>
 
-      <p v-if="message.text !== ''" class="text-md text-ink-900">
+      <p v-if="message.text !== ''" class="wrap-anywhere text-md text-ink-900">
         <ScriptText :text="message.text" /><span v-if="message.streaming" class="stream-caret" />
       </p>
       <p v-else-if="message.streaming" class="text-md text-ink-500">正在檢索原文並生成回答…</p>
@@ -37,10 +36,6 @@ const hasRefs = (): boolean => props.message.badChapterRefs.length > 0;
         <SourceList :sources="message.sources" />
       </div>
 
-      <p v-if="message.streaming === false && message.error !== null" class="mt-3 text-sm text-danger-600">
-        {{ message.error.message }}
-      </p>
-
       <p
         v-if="message.streaming === false && message.latencyMs !== null"
         class="mt-2 font-mono text-xs text-ink-500 tabular-nums"
@@ -54,6 +49,7 @@ const hasRefs = (): boolean => props.message.badChapterRefs.length > 0;
       v-if="message.error !== null && message.streaming === false"
       :message="message.error.message"
       :code="message.error.code"
+      :question="message.question"
       @retry="emit('retry')"
     />
 
@@ -61,12 +57,5 @@ const hasRefs = (): boolean => props.message.badChapterRefs.length > 0;
       <Info :size="14" aria-hidden="true" />
       回答提到的回號有部分不在本次命中的出處中：{{ message.badChapterRefs.join('、') }}
     </p>
-
-    <div v-if="message.streaming === false && message.error !== null" class="flex gap-2">
-      <Button size="sm" @click="emit('retry')">
-        <RotateCcw :size="14" aria-hidden="true" />
-        重問一次
-      </Button>
-    </div>
   </div>
 </template>

@@ -30,6 +30,18 @@ export type AnswerLogMode = AnswerMode | 'error';
 
 export type AnswerErrorCode = 'chat_timeout' | 'chat_failed' | 'bad_request' | 'empty_answer';
 
+/**
+ * 上游失敗時給使用者看的說法。上游原始回應（可能帶 request id、帳號或內部資訊）
+ * 只寫進 ask_log 供排查，絕不外洩到前端（2026-12-01 修正：先前把
+ * `chat 調用失敗：HTTP 401 {"error":…}` 整串送到使用者眼前）。
+ */
+export function chatFailureMessage(status: number | null): string {
+  if (status === 401 || status === 403) return '問答服務暫時無法使用（模型服務認證未通過），請稍後再試';
+  if (status === 429) return '問答服務目前較繁忙，請稍後再試';
+  if (status !== null && status >= 500) return '模型服務暫時故障，請稍後再試';
+  return '模型服務暫時無法使用，請稍後再試';
+}
+
 /** 收錄範圍計數，用來拼出拒答文案（設計 §7.4 的文案在計數齊全時逐字一致）。 */
 export interface CoverageCounts {
   chapters: number;
@@ -463,19 +475,23 @@ export async function* answerStream(
     }
   } catch (error) {
     const code: AnswerErrorCode = error instanceof ChatTimeoutError ? 'chat_timeout' : 'chat_failed';
+    // 給使用者看的話用我們自己的說法；上游原文只進 log（見 chatFailureMessage 的註解）。
+    const detail = error instanceof Error ? error.message : String(error);
     const message =
       error instanceof ChatTimeoutError
         ? '模型回應超時，請重試'
         : error instanceof ChatError
-          ? error.message
+          ? chatFailureMessage(error.status)
           : '模型調用失敗，請重試';
     writeLog(store, options, {
       question: trimmed,
-      mode: 'not_found',
+      // 上游失敗要記成 error，不能記成 not_found —— 否則統計（與 M5 評估的拒答率）
+      // 會把「模型掛了」算成「模型判定資料裡沒有」，故障期間看起來反而更漂亮。
+      mode: 'error',
       hits: sources.map((s) => s.chunkId),
       latencyMs: now() - startedAt,
       errorCode: code,
-      errorMessage: message,
+      errorMessage: detail,
     });
     yield { type: 'error', code, message };
     return;

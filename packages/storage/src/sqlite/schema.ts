@@ -10,7 +10,7 @@
 
 import type Database from 'better-sqlite3';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type Migration = string[];
 
@@ -144,6 +144,19 @@ export const MIGRATIONS: Migration[] = [
       completion_tokens INTEGER
     );`,
 
+    // 使用者在頁面上按「回報問題」時寫進來的一筆紀錄（2026-12-01）。
+    // 只存使用者主動送出的內容；沒有任何自動上報。
+    `CREATE TABLE IF NOT EXISTS feedback (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      kind       TEXT NOT NULL,
+      code       TEXT,
+      message    TEXT,
+      question   TEXT,
+      page       TEXT,
+      user_agent TEXT
+    );`,
+
     `INSERT OR IGNORE INTO settings(key, value) VALUES ('min_score', '0.014925');`,
   ],
 
@@ -155,6 +168,21 @@ export const MIGRATIONS: Migration[] = [
   // 語義＝「至少有一路把它排進前 topN（預設 8）名」，機制與旋鈕不變。
   // M5 任務 26 仍要照設計用驗收集重新標定。
   [`UPDATE settings SET value = '0.014925' WHERE key = 'min_score' AND value = '0.02';`],
+
+  // v3：feedback 表（使用者主動回報問題；m06004 要求「以後增加個錯誤上報」）。
+  // 建表語句與 v1 的相同，靠 IF NOT EXISTS 冪等；老庫升級時補上。
+  [
+    `CREATE TABLE IF NOT EXISTS feedback (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      kind       TEXT NOT NULL,
+      code       TEXT,
+      message    TEXT,
+      question   TEXT,
+      page       TEXT,
+      user_agent TEXT
+    );`,
+  ],
 ];
 
 /**
