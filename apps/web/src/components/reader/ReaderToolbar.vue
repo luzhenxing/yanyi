@@ -70,12 +70,24 @@ function toggleNotes(value: boolean): void {
     </p>
 
     <div class="ml-auto flex items-center gap-1">
-      <Button variant="ghost" size="sm" :disabled="!hasPrevious" @click="emit('go', -1)">
+      <Button
+        variant="ghost"
+        size="sm"
+        :disabled="!hasPrevious"
+        aria-label="上一回"
+        @click="emit('go', -1)"
+      >
         <ChevronLeft :size="14" aria-hidden="true" />
-        上一回
+        <span class="max-sm:hidden">上一回</span>
       </Button>
-      <Button variant="ghost" size="sm" :disabled="!hasNext" @click="emit('go', 1)">
-        下一回
+      <Button
+        variant="ghost"
+        size="sm"
+        :disabled="!hasNext"
+        aria-label="下一回"
+        @click="emit('go', 1)"
+      >
+        <span class="max-sm:hidden">下一回</span>
         <ChevronRight :size="14" aria-hidden="true" />
       </Button>
     </div>

@@ -33,7 +33,7 @@ const text = computed(
 
 <template>
   <div v-if="!dismissed" class="border-b border-line-200 bg-paper-100/60">
-    <div class="mx-auto flex max-w-[1180px] items-start gap-3 px-5 py-2 md:px-8">
+    <div class="site-shell flex items-start gap-3 px-5 py-2 md:px-8">
       <p class="gold-edge-left pl-3 text-sm text-ink-500">
         {{ text }}
       </p>

@@ -98,8 +98,10 @@ watch(allusionId, sync);
 
 <template>
   <section class="flex flex-col gap-5">
-    <header class="flex flex-col gap-2">
+    <header class="flex flex-col gap-3">
+      <p class="mono-label">INDEX / 典故與名句</p>
       <h1 class="page-title">典故 · 名句</h1>
+      <span class="rule-seal" aria-hidden="true"></span>
       <!-- 頁面導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
       <p class="text-base text-ink-700">
         30 則典故與書中名句，每則都附原文與出處回目；引文逐字取自 120 回原文。

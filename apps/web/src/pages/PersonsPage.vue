@@ -104,8 +104,10 @@ watch(personId, sync);
 
 <template>
   <section class="flex flex-col gap-5">
-    <header class="flex flex-col gap-2">
+    <header class="flex flex-col gap-3">
+      <p class="mono-label">INDEX / 人物</p>
       <h1 class="page-title">人物</h1>
+      <span class="rule-seal" aria-hidden="true"></span>
       <!-- 頁面導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
       <p class="text-base text-ink-700">
         收錄 30 位主要人物：字號、陣營、出場回目、事蹟與關係。每張檔案都標明整理狀態。

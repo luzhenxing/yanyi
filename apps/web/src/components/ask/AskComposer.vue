@@ -47,7 +47,7 @@ function onKeydown(event: KeyboardEvent): void {
         :disabled="disabled"
         :placeholder="props.placeholder"
         :aria-label="props.label === '' ? '問一問' : undefined"
-        class="min-h-11 w-full resize-y rounded-sm border border-line-500 bg-paper-50 px-3 py-2 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 disabled:opacity-50"
+        class="min-h-11 w-full resize-none rounded-sm border border-line-500 bg-paper-50 px-3 py-2 text-base text-ink-900 placeholder:text-ink-400 focus:border-seal-600 disabled:opacity-50"
         @keydown="onKeydown"
       />
       <Button

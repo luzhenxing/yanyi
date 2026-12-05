@@ -3,21 +3,16 @@
  * 顏色一律引用 token，不與組件內的決定重複。
  */
 @layer components {
-  /* §8.1 雙線框卡片：外線 + 內縮 3px 的紙色內框 */
+  /* 卡片：白底、1px 細線、直角。不用投影與雙線框。 */
   .paper-card {
     background-color: var(--color-paper-50);
-    border-radius: var(--radius-xs);
+    border-radius: 0;
   }
 
   .paper-card--framed {
-    box-shadow:
-      inset 0 0 0 3px var(--color-paper-100),
-      inset 0 0 0 4px var(--color-line-500),
-      var(--shadow-e2);
+    border: 1px solid var(--color-line-300);
   }
 
-  /* E-Ink 方向（2026-12-01）：卡片用 1px 細線界定，不用投影、不用漸層——
-     靠「紙白底 vs 更白的卡 vs 近黑字」的對比拉層次，而不是靠陰影。 */
   .paper-card--plain {
     border: 1px solid var(--color-line-300);
   }
@@ -27,59 +22,63 @@
     border: 0;
   }
 
-  /* 頁面標題（E-Ink 方向）：襯線加粗、字距收緊，比原本的 30px 高一級就好——
-     這個方向要的是「安靜的書頁」，不是海報。 */
+  /* 頁面標題：無襯線、緊字距，靠重量與留白，不靠裝飾 */
   .page-title {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-weight: 700;
-    font-size: 2.25rem;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    font-size: 2.75rem;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
     color: var(--color-ink-900);
+    text-wrap: balance;
   }
 
   .page-title--hero {
-    font-size: 2.75rem;
+    font-size: 3.25rem;
   }
 
   @media (max-width: 767px) {
     .page-title,
     .page-title--hero {
-      font-size: 1.875rem;
+      font-size: 2rem;
+      letter-spacing: -0.025em;
     }
   }
 
-  /* 標題下的朱紅短線（刻本裡書名下的界欄感） */
+  /* 標題下的鈷藍短線 */
   .rule-seal {
     display: block;
-    width: 44px;
-    height: 3px;
+    width: 56px;
+    height: 2px;
     background-color: var(--color-seal-600);
   }
 
-  /* 眉標做成小朱印：一頁只留一個高飽和色塊，用來錨住視線 */
+  /* 眉標：像檔案的索書號，不再做朱印色塊 */
   .eyebrow-seal {
     display: inline-flex;
     align-items: center;
-    padding: 0.25rem 0.6rem;
-    background-color: var(--color-seal-600);
-    color: var(--color-paper-50);
-    font-family: var(--font-kai);
-    letter-spacing: 0.15em;
-    border-radius: var(--radius-xs);
+    padding-left: 0.6rem;
+    border-left: 2px solid var(--color-seal-600);
+    background-color: transparent;
+    color: var(--color-seal-600);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    border-radius: 0;
   }
 
-  /* §8.2 印章 */
+  /* 品牌方塊：微型黑印，只保留「一個字」的識別 */
   .seal {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--color-seal-600);
-    color: var(--color-paper-50);
-    font-family: var(--font-kai);
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    border-radius: var(--radius-xs);
+    background-color: #0b0d12;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: 0;
+    border-radius: 0;
   }
 
   /* §7.3 SearchField：`<input type="search">` 在 Chromium 會自帶一個清空鈕，
@@ -98,43 +97,36 @@
     word-break: break-word;
   }
 
-  /* 金色細分隔線 */
+  /* 細分隔線：只用線色，不做金色漸層 */
   .gold-rule {
     height: 1px;
-    background-image: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-gold-500) 70%, transparent),
-      transparent
-    );
+    background-color: var(--color-line-300);
   }
 
-  /* §8.4 界行：僅閱讀區背景裝飾，透明度 ≤0.1 */
+  /* 閱讀區不再鋪界行 */
   .ruled-paper {
-    background-image: repeating-linear-gradient(90deg, rgba(140, 110, 60, 0.08) 0 1px, transparent 1px 32px);
-  }
-
-  [data-theme='dark'] .ruled-paper {
     background-image: none;
   }
 
-  /* 左側金色細線（收錄範圍說明、頁腳落款） */
+  /* 左側強調線 */
   .gold-edge-left {
-    border-left: 3px solid var(--color-gold-500);
+    border-left: 2px solid var(--color-seal-600);
   }
 
-  /* §8.5 引文塊 */
+  /* 引文塊：鈷藍豎線 + 襯線正文 */
   .quote-block {
-    border-left: 3px solid var(--color-gold-500);
-    background-color: color-mix(in srgb, var(--color-gold-300) 25%, transparent);
-    border-radius: var(--radius-xs);
-    font-family: var(--font-serif);
+    border-left: 2px solid var(--color-seal-600);
+    background-color: transparent;
+    border-radius: 0;
+    padding-left: 1rem;
+    font-family: var(--font-reading);
   }
 
-  /* §8.6 命中高亮 */
+  /* 命中高亮 */
   .mark-hit {
-    background-color: color-mix(in srgb, var(--color-gold-300) 60%, transparent);
+    background-color: var(--color-seal-100);
     color: var(--color-ink-900);
-    border-radius: var(--radius-xs);
+    border-radius: 0;
     padding-inline: 0.125rem;
   }
 
@@ -154,7 +146,7 @@
 
   @keyframes flash-bg {
     from {
-      background-color: rgba(201, 163, 92, 0.55);
+      background-color: color-mix(in srgb, var(--color-seal-600) 22%, transparent);
     }
     to {
       background-color: transparent;
@@ -164,7 +156,7 @@
   @media (prefers-reduced-motion: reduce) {
     .flash {
       animation: none;
-      outline: 2px solid var(--color-gold-500);
+      outline: 2px solid var(--color-seal-600);
       outline-offset: -2px;
     }
   }
@@ -199,25 +191,25 @@
     }
   }
 
-  /* §7.6 ScoreBar 條形 */
+  /* ScoreBar：細線式進度條 */
   .score-track {
-    height: 6px;
+    height: 3px;
     background-color: var(--color-paper-200);
-    border-radius: 999px;
+    border-radius: 0;
     overflow: hidden;
   }
 
   .score-fill {
     height: 100%;
-    background-color: color-mix(in srgb, var(--color-seal-600) 70%, transparent);
-    border-radius: 999px;
+    background-color: var(--color-seal-600);
+    border-radius: 0;
     transition: width var(--dur-base) var(--ease-out-paper);
   }
 
-  /* 摺頁小標籤（夹注、白話標籤） */
+  /* 小標籤：等寬字，不再用楷體 */
   .tag-fold {
-    font-family: var(--font-kai);
-    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
   }
 
   /* 非標準檔位（Tailwind 沒有 220ms 與 em 行寬檔）：一律走 token，避免組件裡寫任意值 */
@@ -308,11 +300,68 @@
   }
 
   .tracking-kai {
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
 
   .tracking-seal {
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
+  }
+
+  /* 原文與引文專用：Noto Serif SC，僅在閱讀場景使用 */
+  .font-reading {
+    font-family: var(--font-reading);
+  }
+
+  /* 實心強調色上的文字（深色模式的鈷藍更亮，不能沿用白字） */
+  .btn-on-accent {
+    color: var(--on-accent);
+  }
+
+  .btn-on-danger {
+    color: var(--on-danger);
+  }
+
+  /* 站點寬度：所有頁面、header、footer 共用同一條版心線 */
+  .site-shell {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  /* 檔案編號、區塊眉標 */
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-500);
+  }
+
+  /* 原文頁的深色閱讀面：只覆蓋閱讀卡片內部，不影響導覽與其他頁 */
+  .reader-surface {
+    --color-paper-50: #0f131a;
+    --color-paper-100: #141a24;
+    --color-paper-200: #1b2330;
+    --color-paper-300: #0b0e14;
+    --color-paper-400: #0b0e14;
+    --color-ink-900: #f4f2ec;
+    --color-ink-700: #d5d9e2;
+    --color-ink-500: #a6afbd;
+    --color-ink-400: #818b9b;
+    --color-line-200: #1e2635;
+    --color-line-300: #2b3547;
+    --color-line-500: #3c4a61;
+    --color-seal-600: #7c9cff;
+    --color-seal-700: #a5b8ff;
+    --color-seal-500: #5d82f0;
+    --color-seal-200: #1d2a45;
+    --color-seal-100: #141c2e;
+    --color-gold-500: #7c9cff;
+    --color-gold-300: #1d2a45;
+    background-color: #0b0e14;
+    border-color: #2b3547;
+    color: #f4f2ec;
   }
 
   /* 觸控目標 ≥44×44（§7.3） */

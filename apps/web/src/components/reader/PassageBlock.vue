@@ -75,7 +75,7 @@ const segments = computed<Segment[]>(() => {
     class="scroll-mt-28 rounded-xs px-2 py-1.5 transition-colors dur-fast hover:bg-paper-200/60"
     :class="flash ? 'flash' : ''"
   >
-    <p class="font-serif text-md text-ink-900">
+    <p class="font-reading text-md text-ink-900">
       <span class="mr-1 select-none font-kai text-sm text-ink-400" aria-hidden="true">
         {{ chineseNumber(passage.seq) }}
       </span>

@@ -23,10 +23,10 @@ const props = withDefaults(
 );
 
 const VARIANTS: Record<string, string> = {
-  primary: 'bg-seal-600 text-paper-50 hover:bg-seal-500 active:bg-seal-700',
+  primary: 'btn-on-accent bg-seal-600 hover:bg-seal-500 active:bg-seal-700',
   secondary: 'bg-paper-50 border border-line-500 text-ink-900 hover:bg-paper-200',
   ghost: 'text-ink-700 hover:bg-paper-200',
-  danger: 'bg-danger-600 text-paper-50 hover:opacity-90',
+  danger: 'btn-on-danger bg-danger-600 hover:opacity-90',
 };
 
 const SIZES: Record<string, string> = {

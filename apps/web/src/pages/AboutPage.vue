@@ -14,8 +14,10 @@ const coverage = computed(() => {
 
 <template>
   <section class="flex flex-col gap-5">
-    <header class="flex flex-col gap-2">
+    <header class="flex flex-col gap-3">
+      <p class="mono-label">ABOUT / 關於本站</p>
       <h1 class="page-title">關於本站</h1>
+      <span class="rule-seal" aria-hidden="true"></span>
       <p class="text-base text-ink-700 measure-ui">
         一個可以查證的《三國演義》知識庫：回答都標明出自哪一回，方便你回原文核對。
       </p>

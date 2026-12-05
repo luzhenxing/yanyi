@@ -134,7 +134,8 @@ onMounted(async () => {
 
 <template>
   <section class="flex flex-col gap-6">
-    <header class="flex flex-col gap-2">
+    <header class="flex flex-col gap-3">
+      <p class="mono-label">EXPLORE / 探索</p>
       <h1 class="page-title">探索</h1>
       <span class="rule-seal" aria-hidden="true"></span>
       <!-- 頁面導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
@@ -156,7 +157,7 @@ onMounted(async () => {
         <template v-else>
           <p class="mt-3 font-serif text-md text-ink-900">{{ readingHeading }}</p>
           <div v-if="readingPassage !== null" class="mt-2 line-clamp-4">
-            <ScriptText class="font-serif text-md text-ink-700 measure-text" :text="readingPassage.text" />
+            <ScriptText class="font-reading text-md text-ink-700 measure-text" :text="readingPassage.text" />
           </div>
           <p v-else class="mt-2 text-sm text-ink-500">這一回的原文還沒載入，可先看目錄。</p>
           <div class="mt-auto flex flex-wrap gap-2 pt-4">

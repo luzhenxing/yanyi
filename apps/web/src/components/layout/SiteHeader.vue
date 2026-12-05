@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useMediaQuery } from '../../lib/useMediaQuery.ts';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import MobileNav from './MobileNav.vue';
 import ScriptToggle from './ScriptToggle.vue';
 import SiteNav from './SiteNav.vue';
 import ThemeToggle from './ThemeToggle.vue';
 import Wordmark from './Wordmark.vue';
-
-const isNarrow = useMediaQuery('(max-width: 767px)');
-const showInlineNav = computed(() => !isNarrow.value);
 
 const header = ref<HTMLElement | null>(null);
 let observer: ResizeObserver | null = null;
@@ -44,12 +40,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header ref="header" class="sticky top-0 z-20 border-b border-line-300 bg-paper-300/95 backdrop-blur-sm">
-    <div class="mx-auto flex max-w-[1180px] items-center gap-4 px-5 py-2 md:px-8">
+  <header ref="header" class="sticky top-0 z-20 border-b border-line-300 bg-paper-300/90 backdrop-blur-md">
+    <div class="site-shell flex items-center gap-6 px-5 py-3 md:px-8">
       <Wordmark />
-      <div class="ml-auto flex items-center gap-2">
-        <SiteNav v-if="showInlineNav" />
-        <MobileNav v-else />
+      <div class="ml-auto flex items-center gap-1.5">
+        <div class="hidden lg:flex">
+          <SiteNav />
+        </div>
+        <MobileNav />
+        <span class="mx-1 hidden h-5 w-px bg-line-300 md:block" aria-hidden="true"></span>
         <ScriptToggle />
         <ThemeToggle />
       </div>

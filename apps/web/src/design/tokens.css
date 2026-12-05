@@ -1,52 +1,60 @@
 /**
- * 演義（yanyi）設計 token —— 全站唯一來源（設計系統 §2–§6）。
- * 業務組件只准使用這裡生成的工具類；組件內出現 `#` 開頭色值即不合格。
+ * 演義（yanyi）設計 token —— 全站唯一來源。
+ *
+ * 2026-12-05 改版方向：現代檔案 / 數位人文。
+ * 冷灰紙面、墨黑文字、單一鈷藍強調；標題與界面用 Noto Sans SC，
+ * 原文與引文才用 Noto Serif SC。不要米黃、紙紋、雙線框、楷體與金色裝飾。
  */
 @theme {
-  /* 紙（背景系）—— 2026-12-01 依設計庫 `ui-ux-pro-max` 的「E-Ink / Paper」條目調整：
-     底改成接近紙白的暖灰白（原本的米黃太濃，卡片與底色幾乎同值 → 整頁看起來是一塊平色），
-     卡片回到 1px 細線、不要投影與漸層，靠對比而不是靠陰影。 */
-  --color-paper-50: #fdfbf7;
-  --color-paper-100: #f7f3e9;
-  --color-paper-200: #f1ece1;
-  --color-paper-300: #f3eee3;
-  --color-paper-400: #e9e3d5;
+  /* 紙面（背景系）：白卡片浮在冷灰紙面上 */
+  --color-paper-50: #ffffff;
+  --color-paper-100: #f6f7f9;
+  --color-paper-200: #eceff4;
+  --color-paper-300: #ffffff;
+  --color-paper-400: #f2f3f6;
 
-  /* 墨（文字系）：壓到近黑拉開對比（E-Ink 條目要求高對比閱讀） */
-  --color-ink-900: #1a1a1a;
-  --color-ink-700: #3c362c;
-  --color-ink-500: #6b6355;
-  --color-ink-400: #8b8375;
+  /* 墨（文字系） */
+  --color-ink-900: #0b0d12;
+  --color-ink-700: #2d3340;
+  --color-ink-500: #5b6475;
+  --color-ink-400: #68717e;
 
-  /* 線與朱：線改成暖灰（不再是金褐），朱紅留著當唯一強調 */
-  --color-line-200: #e7e1d3;
-  --color-line-300: #d9d2c2;
-  --color-line-500: #bfb49c;
-  --color-seal-700: #7a241b;
-  --color-seal-600: #8d2b20;
-  --color-seal-500: #a1362a;
-  --color-seal-200: #f3ddd6;
-  --color-seal-100: #fbf1ef;
-  --color-gold-500: #c9a35c;
-  --color-gold-300: #e0c48f;
+  /* 線與強調色：鈷藍是唯一高飽和色，只用於鏈接、CTA、焦點與少數標記 */
+  --color-line-200: #e9ecf1;
+  --color-line-300: #d9dee7;
+  --color-line-500: #bcc4d2;
+  --color-seal-700: #1e40af;
+  --color-seal-600: #1d4ed8;
+  --color-seal-500: #2563eb;
+  --color-seal-200: #dbeafe;
+  --color-seal-100: #eff6ff;
 
-  /* 語義色（僅狀態，不得裝飾）；amber 加深到 #8a5f10 才能在紙底上達 AA 4.5:1 */
-  --color-jade-600: #3f6b52;
-  --color-amber-600: #8a5f10;
-  --color-danger-600: #a12d22;
-  --color-indigo-600: #33556e;
+  /* 舊類名保留，避免大面積改模板；值全部併入鈷藍體系 */
+  --color-gold-500: #1d4ed8;
+  --color-gold-300: #bfdbfe;
 
-  /* 字族 */
-  --font-serif: 'Noto Serif TC', 'Songti SC', 'SimSun', serif;
-  --font-sans: 'Noto Sans TC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-kai: 'LXGW WenKai TC', 'KaiTi', 'STKaiti', serif;
+  /* 固定深色（檔案卡、閱讀器），不隨主題反轉 */
+  --color-night-900: #0b0d12;
+  --color-night-800: #11151f;
+  --color-night-700: #1a2030;
+  --color-night-500: #8f98a8;
+  --color-night-50: #f4f2ec;
+
+  /* 語義色（僅狀態） */
+  --color-jade-600: #0f766e;
+  --color-amber-600: #a16207;
+  --color-danger-600: #b91c1c;
+  --color-indigo-600: #3730a3;
+
+  /* 字族：serif 現在承擔「展示標題」；閱讀正文另走 font-reading */
+  --font-serif: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-reading: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-kai: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* 字階（2026-11-30 依使用者要求整體上調，界面基準由 15px 改為 16px：
-     xs 12→13、sm 13→14、base 15→16、md（正文）17→18；lg 以上本來就大，維持不動。
-     因為全站字級都走這組 token，調這裡就等於全站一起放大；間距用的是獨立的 rem 尺度，
-     所以只有文字變大，盒子尺寸／間距不受影響。） */
-  --text-xs: 0.8125rem;
+  /* 字階：最小 12px，標題收在 52px；靠粗細與留白拉層次，不靠極端大小差 */
+  --text-xs: 0.75rem;
   --text-xs--line-height: 1.6;
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.7;
@@ -55,76 +63,74 @@
   --text-md: 1.125rem;
   --text-md--line-height: 1.9;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.75;
+  --text-lg--line-height: 1.7;
   --text-xl: 1.5rem;
-  --text-xl--line-height: 1.6;
+  --text-xl--line-height: 1.5;
   --text-2xl: 1.875rem;
-  --text-2xl--line-height: 1.4;
+  --text-2xl--line-height: 1.35;
   --text-3xl: 2.375rem;
-  --text-3xl--line-height: 1.3;
-  --text-4xl: 2.875rem;
-  --text-4xl--line-height: 1.2;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 3.25rem;
+  --text-4xl--line-height: 1.08;
 
-  /* 圓角（>12px 的卡片會失去仿古氣質，這裡只到 8px） */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* 圓角：全站直角；只有開關、進度條等小控件例外 */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
 
-  /* 陰影 */
-  --shadow-e1: 0 1px 2px rgba(59, 45, 25, 0.08);
-  --shadow-e2: 0 3px 10px rgba(59, 45, 25, 0.1);
-  --shadow-e3: 0 10px 24px rgba(59, 45, 25, 0.14);
+  /* 陰影：卡片不用；只留給抽屜與彈層 */
+  --shadow-e1: 0 1px 2px rgba(11, 13, 18, 0.04);
+  --shadow-e2: 0 8px 24px rgba(11, 13, 18, 0.08);
+  --shadow-e3: 0 24px 64px rgba(11, 13, 18, 0.18);
 
   /* 動效 */
   --ease-out-paper: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-paper: cubic-bezier(0.4, 0, 1, 1);
 }
 
-/* 非工具類 token：時長、虛線、紙紋（設計系統 §5） */
+/* 非工具類 token */
 :root {
   --dur-fast: 150ms;
-  /* 站點 header 實高（SiteHeader 用 ResizeObserver 覆蓋）；sticky 元素靠它對齊 */
-  --site-header-h: 71px;
   --dur-base: 220ms;
   --dur-slow: 300ms;
-  --line-soft: rgba(140, 110, 60, 0.35);
-  --paper-grain-1: rgba(255, 255, 255, 0.55);
-  --paper-grain-2: rgba(140, 110, 60, 0.045);
-  --paper-grain-3: rgba(140, 110, 60, 0.03);
-  --paper-grain-strength: 1;
+  --site-header-h: 64px;
+  --line-soft: rgba(188, 196, 210, 0.45);
+  --paper-grain-1: transparent;
+  --paper-grain-2: transparent;
+  --paper-grain-3: transparent;
+  --paper-grain-strength: 0;
+
+  /* 實心強調色上的文字：淺色模式用白，深色模式用墨黑（深色模式的鈷藍較亮） */
+  --on-accent: #ffffff;
+  --on-danger: #ffffff;
 }
 
-/* 深色模式：同名變量覆蓋，組件類名不動（設計系統 §3.5） */
+/* 深色模式：同名變量覆蓋，組件類名不動 */
 [data-theme='dark'] {
-  --color-paper-50: #2a241d;
-  --color-paper-100: #241f19;
-  --color-paper-200: #2f2820;
-  --color-paper-300: #1c1916;
-  --color-paper-400: #151310;
-  --color-ink-900: #ece5d8;
-  --color-ink-700: #d3c8b4;
-  --color-ink-500: #a89880;
-  --color-ink-400: #8b7f6b;
-  --color-line-200: #2b251d;
-  --color-line-300: #3d3428;
-  --color-line-500: #5a4a33;
-  /* 朱紅在深色底上要提亮：seal-600 同時當連結文字（對紙底）與按鈕底色（配深字），
-     淺色值 #c9564a 兩邊都只有 3.6–3.8:1，實測見 docs/a11y-contrast.md */
-  --color-seal-600: #dc7367;
-  --color-seal-500: #e88478;
-  --color-seal-700: #e79c92;
-  --color-seal-200: #3a211c;
-  --color-seal-100: #2b1a17;
-  --color-gold-500: #d9b478;
-  --color-gold-300: #6a5636;
-  /* 語義色在深色底上要提亮才過 AA（原本沿用淺色值 → 2.1–2.7:1，實測見 docs/a11y-contrast.md） */
-  --color-jade-600: #74b795;
-  --color-amber-600: #d9a94f;
-  --color-danger-600: #e88a7c;
-  --color-indigo-600: #8fb4dc;
-  --line-soft: rgba(180, 150, 100, 0.28);
-  --paper-grain-1: rgba(255, 255, 255, 0.04);
-  --paper-grain-2: rgba(200, 170, 120, 0.02);
-  --paper-grain-3: rgba(200, 170, 120, 0.015);
-  --paper-grain-strength: 0.5;
+  --color-paper-50: #141821;
+  --color-paper-100: #171c26;
+  --color-paper-200: #1e2532;
+  --color-paper-300: #0f131a;
+  --color-paper-400: #0b0e14;
+  --color-ink-900: #f4f2ec;
+  --color-ink-700: #d5d9e2;
+  --color-ink-500: #9aa3b2;
+  --color-ink-400: #778293;
+  --color-line-200: #202736;
+  --color-line-300: #2b3446;
+  --color-line-500: #3d4a60;
+  --color-seal-700: #a5b8ff;
+  --color-seal-600: #7c9cff;
+  --color-seal-500: #5d82f0;
+  --color-seal-200: #1d2a45;
+  --color-seal-100: #141c2e;
+  --color-gold-500: #7c9cff;
+  --color-gold-300: #1d2a45;
+  --color-jade-600: #7dd3c7;
+  --color-amber-600: #fbbf24;
+  --color-danger-600: #fca5a5;
+  --color-indigo-600: #a5b4fc;
+  --line-soft: rgba(140, 155, 180, 0.28);
+  --on-accent: #0b0e14;
+  --on-danger: #0b0e14;
 }

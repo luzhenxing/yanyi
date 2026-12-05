@@ -18,7 +18,7 @@ function toggle(): void {
     role="switch"
     :aria-checked="modelValue ? 'true' : 'false'"
     :disabled="disabled"
-    class="press inline-flex items-center gap-2 rounded-sm px-1.5 py-1 text-sm transition-colors dur-fast hover:bg-paper-200 disabled:cursor-not-allowed disabled:opacity-50 max-lg:min-h-11"
+    class="press inline-flex shrink-0 items-center gap-2 rounded-sm px-1.5 py-1 text-sm transition-colors dur-fast hover:bg-paper-200 disabled:cursor-not-allowed disabled:opacity-50 max-lg:min-h-11"
     @click="toggle"
   >
     <span
@@ -26,10 +26,10 @@ function toggle(): void {
       :class="modelValue ? 'bg-seal-600' : 'bg-paper-200 border border-line-300'"
     >
       <span
-        class="h-3 w-3 rounded-full bg-paper-50 shadow-e1 transition-transform dur-fast"
+        class="h-3 w-3 rounded-full bg-white shadow-e1 transition-transform dur-fast"
         :class="modelValue ? 'translate-x-3.5' : 'translate-x-0.5'"
       />
     </span>
-    <span :class="modelValue ? 'text-ink-900' : 'text-ink-500'">{{ label }}</span>
+    <span class="whitespace-nowrap" :class="modelValue ? 'text-ink-900' : 'text-ink-500'">{{ label }}</span>
   </button>
 </template>

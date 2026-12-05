@@ -78,7 +78,7 @@ const seqOf = (passageId: string): string => {
               跳到原文
             </RouterLink>
           </div>
-          <p class="font-serif text-md text-ink-900">
+          <p class="font-reading text-md text-ink-900">
             <RefBlock :text="source.excerpt" :terms="terms" />
           </p>
         </div>

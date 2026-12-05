@@ -22,14 +22,14 @@ function isActive(item: NavItem): boolean {
 
 <template>
   <nav
-    :class="orientation === 'row' ? 'flex items-center gap-1' : 'flex flex-col gap-1'"
+    :class="orientation === 'row' ? 'flex items-center gap-0.5' : 'flex flex-col gap-0.5'"
     aria-label="站內導覽"
   >
     <RouterLink
       v-for="item in NAV_ITEMS"
       :key="item.to"
       :to="item.to"
-      class="press relative inline-flex min-h-11 items-center rounded-xs px-3 text-base transition-colors dur-fast hover:bg-paper-200 hover:text-seal-600"
+      class="press relative inline-flex min-h-10 items-center px-3 text-sm font-medium tracking-tight transition-colors dur-fast hover:bg-paper-100 hover:text-seal-600"
       :class="isActive(item) ? 'nav-underline text-seal-600' : 'text-ink-700'"
       :aria-current="isActive(item) ? 'page' : undefined"
       @click="emit('navigate')"
@@ -47,7 +47,7 @@ function isActive(item: NavItem): boolean {
   position: absolute;
   left: 0.75rem;
   right: 0.75rem;
-  bottom: 0.35rem;
+  bottom: 0.3rem;
   height: 2px;
   background-color: var(--color-seal-600);
 }

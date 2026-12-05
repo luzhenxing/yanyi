@@ -15,7 +15,12 @@ const route = useRoute();
  * 這裡補一顆固定的「問一問」浮動鈕。桌面（≥768px）導覽就在天頭，不需要它；
  * 已經在問答（首頁 `/` 或 `/ask/*`）時也不顯示（免得佔位）。
  */
-const showAskFab = computed(() => route.path !== '/' && !route.path.startsWith('/ask'));
+const showAskFab = computed(
+  () =>
+    route.path !== '/' &&
+    !route.path.startsWith('/ask') &&
+    !route.path.startsWith('/text'),
+);
 </script>
 
 <template>
@@ -23,14 +28,14 @@ const showAskFab = computed(() => route.path !== '/' && !route.path.startsWith('
     <a class="skip-link" href="#main">跳到主要內容</a>
     <SiteHeader />
     <NoticeBar />
-    <main id="main" class="mx-auto w-full max-w-[1180px] flex-1 px-5 py-6 md:px-8">
+    <main id="main" class="site-shell w-full flex-1 px-5 py-8 md:px-8 md:py-10">
       <slot />
     </main>
     <SiteFooter />
     <RouterLink
       v-if="showAskFab"
       to="/"
-      class="press fixed bottom-5 right-5 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-seal-600 px-4 text-base text-paper-50 shadow-e2 transition-colors dur-fast hover:bg-seal-700 md:hidden"
+      class="press btn-on-accent fixed bottom-5 right-5 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-none bg-seal-600 px-4 text-base shadow-e2 transition-colors dur-fast hover:bg-seal-700 md:hidden"
       aria-label="前往問答"
     >
       <MessageCircleQuestionMark :size="18" aria-hidden="true" />
