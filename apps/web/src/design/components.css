@@ -338,8 +338,14 @@
     color: var(--color-ink-500);
   }
 
-  /* 原文頁的深色閱讀面：只覆蓋閱讀卡片內部，不影響導覽與其他頁 */
+  /* 原文頁的閱讀面：跟隨主題；只有深色主題才用深色閱讀面 */
   .reader-surface {
+    background-color: var(--color-paper-50);
+    border-color: var(--color-line-300);
+    color: var(--color-ink-900);
+  }
+
+  [data-theme='dark'] .reader-surface {
     --color-paper-50: #0f131a;
     --color-paper-100: #141a24;
     --color-paper-200: #1b2330;
