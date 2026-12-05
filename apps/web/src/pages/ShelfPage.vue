@@ -187,7 +187,7 @@ onMounted(async () => {
       </aside>
 
       <div class="order-1 border-t border-ink-900 xl:order-2 xl:col-span-3">
-        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+        <article class="grid gap-4 border-b border-line-300 px-6 py-6 md:grid-cols-12 md:px-8">
           <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">01</span>
           <div class="md:col-span-7">
             <h2 class="text-xl font-semibold tracking-tight text-ink-900">繼續閱讀</h2>
@@ -210,7 +210,7 @@ onMounted(async () => {
           </div>
         </article>
 
-        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+        <article class="grid gap-4 border-b border-line-300 px-6 py-6 md:grid-cols-12 md:px-8">
           <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">02</span>
           <div class="md:col-span-7">
             <div class="flex items-baseline justify-between gap-3">
@@ -238,7 +238,7 @@ onMounted(async () => {
           </div>
         </article>
 
-        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+        <article class="grid gap-4 border-b border-line-300 px-6 py-6 md:grid-cols-12 md:px-8">
           <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">03</span>
           <div class="md:col-span-7">
             <div class="flex items-baseline justify-between gap-3">
@@ -265,7 +265,7 @@ onMounted(async () => {
           </div>
         </article>
 
-        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+        <article class="grid gap-4 border-b border-line-300 px-6 py-6 md:grid-cols-12 md:px-8">
           <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">04</span>
           <div class="md:col-span-11">
             <div class="flex items-baseline justify-between gap-3">

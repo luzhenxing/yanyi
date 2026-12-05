@@ -190,7 +190,7 @@ const contents = computed(() => [
       </dl>
 
       <section class="mt-12">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 px-6 md:px-8">
           <p class="mono-label">CONTENTS / 目錄</p>
           <p class="text-sm text-ink-500">四種讀法，同一套原文。</p>
         </div>
@@ -198,7 +198,7 @@ const contents = computed(() => [
           <li v-for="(entry, index) in contents" :key="entry.to">
             <RouterLink
               :to="entry.to"
-              class="group grid gap-3 border-b border-line-300 py-5 transition-colors hover:bg-paper-100 md:grid-cols-12 md:items-center md:gap-4"
+              class="group grid gap-3 border-b border-line-300 px-6 py-5 transition-colors hover:bg-paper-100 md:grid-cols-12 md:items-center md:gap-4 md:px-8"
             >
               <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">
                 {{ String(index + 1).padStart(2, '0') }}
