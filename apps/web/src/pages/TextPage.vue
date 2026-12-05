@@ -23,6 +23,26 @@ const route = useRoute();
 const router = useRouter();
 
 const READING_KEY = 'sg.reading';
+const PLAIN_KEY = 'sg.reader.plain';
+const NOTES_KEY = 'sg.reader.notes';
+
+function readPreference(key: string, fallback: boolean): boolean {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved === null ? fallback : saved === '1';
+  } catch {
+    /* 私密模式忽略 */
+    return fallback;
+  }
+}
+
+function writePreference(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, value ? '1' : '0');
+  } catch {
+    /* 私密模式忽略 */
+  }
+}
 
 const chapters = ref<ChapterSummary[]>([]);
 const detail = ref<ChapterDetail | null>(null);
@@ -30,8 +50,11 @@ const catalogError = ref<string | null>(null);
 const chapterError = ref<string | null>(null);
 const loadingChapter = ref(false);
 
-const showPlain = ref(false);
-const showNotes = ref(true);
+const showPlain = ref(readPreference(PLAIN_KEY, false));
+const showNotes = ref(readPreference(NOTES_KEY, true));
+
+watch(showPlain, (value) => writePreference(PLAIN_KEY, value));
+watch(showNotes, (value) => writePreference(NOTES_KEY, value));
 
 const flashSeq = ref<number | null>(null);
 let flashTimer: ReturnType<typeof setTimeout> | null = null;
