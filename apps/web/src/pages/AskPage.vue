@@ -14,7 +14,6 @@ import AskComposer from '../components/ask/AskComposer.vue';
 import ChatThread from '../components/ask/ChatThread.vue';
 import RefPanel from '../components/ask/RefPanel.vue';
 import Button from '../components/base/Button.vue';
-import Chip from '../components/base/Chip.vue';
 import PaperCard from '../components/base/PaperCard.vue';
 import { ASK_EXAMPLES, drawPresets } from '../lib/ask-presets.ts';
 import { useChat } from '../lib/useChat.ts';
@@ -62,39 +61,66 @@ watch(questionFromRoute, (value) => {
   }
 });
 
-/** 收錄範圍一行摘要（Hero 下方）；還沒載到就不顯示，避免閃出 0。 */
-const coverage = computed(() => {
-  const value = meta.value;
-  if (value === null) return '';
-  return `已收錄 ${value.chapters} 回原文（${value.passages} 段）、${value.persons} 位人物、${value.allusions} 則典故、${value.quotes} 句名句、${value.timeline} 條年表。`;
-});
+/** 資料帶：空態封面下方的一行檔案數字。 */
+const stats = computed(() => [
+  { label: '回目', value: meta.value?.chapters ?? '—' },
+  { label: '段落', value: meta.value?.passages ?? '—' },
+  { label: '人物', value: meta.value?.persons ?? '—' },
+  { label: '典故', value: meta.value?.allusions ?? '—' },
+  { label: '名句', value: meta.value?.quotes ?? '—' },
+  { label: '年表', value: meta.value?.timeline ?? '—' },
+]);
+
+/** 首頁目錄：四種進入方式。 */
+const contents = computed(() => [
+  {
+    to: '/text',
+    title: '原文',
+    desc: '一百二十回，按回目與段落編排，附白話與夾註。',
+    meta: `${meta.value?.chapters ?? '—'} 回`,
+  },
+  {
+    to: '/persons',
+    title: '人物',
+    desc: '從出場回目與關係入手，讀懂每個人為什麼這樣做。',
+    meta: `${meta.value?.persons ?? '—'} 人`,
+  },
+  {
+    to: '/allusions',
+    title: '典故',
+    desc: '桃園結義、溫酒斬華雄，查一個詞的來歷與原文。',
+    meta: `${meta.value?.allusions ?? '—'} 則`,
+  },
+  {
+    to: '/explore',
+    title: '探索',
+    desc: '繼續閱讀、今日一句、人物榜與大事年表。',
+    meta: '四種索引',
+  },
+]);
 </script>
 
 <template>
   <section class="flex flex-col gap-12 md:gap-16">
     <!-- 空態：Hero 落地頁 -->
     <template v-if="!started">
-      <div
-        class="ask-hero-grid grid gap-10 border-b border-line-300 pb-10 lg:items-end lg:gap-14 lg:pb-14"
-      >
-        <div class="flex flex-col gap-6">
-          <RouterLink
-            to="/about"
-            class="mono-label w-fit text-seal-600 transition-colors hover:text-seal-700"
-          >
-            帶出處的《三國演義》問答
-          </RouterLink>
+      <div class="grid gap-10 pb-10 xl:grid-cols-12 xl:gap-0 xl:pb-12">
+        <div class="flex flex-col xl:col-span-8 xl:border-r xl:border-line-300 xl:pr-12">
+          <div class="flex items-baseline justify-between border-b border-line-300 pb-3">
+            <p class="mono-label">三國演義 · 知識庫</p>
+            <p class="font-mono text-xs tabular-nums text-ink-500">VOL. 01 / 2026.12</p>
+          </div>
 
-          <h1 class="page-title page-title--hero">
+          <h1 class="page-title page-title--hero mt-8">
             問這部書裡的<br />
             任何事。
           </h1>
 
-          <p class="measure-ui text-base leading-relaxed text-ink-700 md:text-md">
+          <p class="measure-ui mt-5 text-base leading-relaxed text-ink-700 md:text-md">
             人物性格、典故來歷、某段情節，都可以直接問。每則回答都附上原文出處，方便你回原文查證。
           </p>
 
-          <div class="ask-hero mt-1 max-w-2xl border border-line-300 bg-paper-50 p-4 md:p-5">
+          <div class="ask-cover mt-8 border-y border-ink-900 py-3">
             <AskComposer
               :disabled="false"
               :streaming="false"
@@ -108,53 +134,98 @@ const coverage = computed(() => {
                 換一換
               </Button>
             </div>
-            <div class="mt-2 flex flex-wrap gap-2">
-              <Chip v-for="question in presets" :key="question" @click="ask(question)">{{ question }}</Chip>
+            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+              <button
+                v-for="question in presets"
+                :key="question"
+                type="button"
+                class="text-left text-sm text-ink-700 underline-offset-4 transition-colors hover:text-seal-600 hover:underline"
+                @click="ask(question)"
+              >
+                {{ question }}
+              </button>
             </div>
-            <p v-if="coverage !== ''" class="mt-3 text-xs leading-relaxed text-ink-500">{{ coverage }}</p>
           </div>
         </div>
 
-        <aside class="border border-night-700 bg-night-900 p-5 text-night-50 md:p-6">
-          <div class="flex items-center justify-between border-b border-night-700 pb-3">
-            <p class="mono-label text-night-500">ARCHIVE / 收錄範圍</p>
-            <span class="h-2 w-2 bg-seal-600" aria-hidden="true"></span>
-          </div>
-          <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
-            <div>
-              <dt class="mono-label text-night-500">回目</dt>
-              <dd class="mt-1 text-3xl font-semibold tabular-nums">{{ meta?.chapters ?? '—' }}</dd>
-            </div>
-            <div>
-              <dt class="mono-label text-night-500">段落</dt>
-              <dd class="mt-1 text-3xl font-semibold tabular-nums">{{ meta?.passages ?? '—' }}</dd>
-            </div>
-            <div>
-              <dt class="mono-label text-night-500">人物</dt>
-              <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ meta?.persons ?? '—' }}</dd>
-            </div>
-            <div>
-              <dt class="mono-label text-night-500">典故</dt>
-              <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ meta?.allusions ?? '—' }}</dd>
-            </div>
-          </dl>
-          <p class="mt-6 border-t border-night-700 pt-3 text-xs leading-relaxed text-night-500">
-            原文取自維基文庫公版毛本（120 回）；標點與分段由程式整理，未經逐句人工校勘。
+        <aside class="flex flex-col xl:col-span-4 xl:pl-12">
+          <p class="mono-label">開篇 / 臨江仙</p>
+          <blockquote class="mt-6 border-l-2 border-seal-600 pl-5">
+            <p class="font-reading text-2xl leading-relaxed text-ink-900">
+              滾滾長江東逝水，<br />
+              浪花淘盡英雄。
+            </p>
+            <cite class="mt-4 block font-mono text-xs not-italic text-ink-500">— 毛本開篇詞</cite>
+          </blockquote>
+          <p class="mt-8 text-sm leading-relaxed text-ink-600">
+            這裡不是把原文丟給你看，而是把「這個人是誰、這句話什麼意思、這件事在哪一回」拆開回答，再把你送回原文。
           </p>
+          <RouterLink
+            to="/text"
+            class="mt-6 inline-flex items-center text-sm font-medium text-seal-600 hover:text-seal-700"
+          >
+            從第一回開始讀 →
+          </RouterLink>
+
+          <div class="mt-10 border-t border-line-300 pt-4 xl:mt-auto">
+            <p class="mono-label">READING / 使用方式</p>
+            <ol class="mt-3 flex flex-col gap-2 text-sm text-ink-600">
+              <li class="flex gap-3"><span class="font-mono text-xs text-ink-500">01</span> 問一句</li>
+              <li class="flex gap-3"><span class="font-mono text-xs text-ink-500">02</span> 讀出處</li>
+              <li class="flex gap-3"><span class="font-mono text-xs text-ink-500">03</span> 回原文</li>
+            </ol>
+          </div>
         </aside>
       </div>
 
-      <!-- 回答示例 -->
-      <section class="flex flex-col gap-6">
+      <dl class="grid grid-cols-2 border-y border-line-300 md:grid-cols-3 lg:grid-cols-6">
+        <div
+          v-for="item in stats"
+          :key="item.label"
+          class="border-l border-t border-line-300 px-4 py-5 first:border-l-0"
+        >
+          <dt class="mono-label">{{ item.label }}</dt>
+          <dd class="mt-2 text-2xl font-semibold tabular-nums text-ink-900">{{ item.value }}</dd>
+        </div>
+      </dl>
+
+      <section class="mt-12">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div class="flex flex-col gap-2">
-            <p class="mono-label">EXAMPLES / 回答示例</p>
-            <h2 class="text-xl font-semibold tracking-tight text-ink-900 md:text-2xl">回答長什麼樣</h2>
-          </div>
-          <p class="text-sm text-ink-500">每一則都附上可跳轉的原文出處。</p>
+          <p class="mono-label">CONTENTS / 目錄</p>
+          <p class="text-sm text-ink-500">四種讀法，同一套原文。</p>
+        </div>
+        <ol class="mt-4 border-t border-ink-900">
+          <li v-for="(entry, index) in contents" :key="entry.to">
+            <RouterLink
+              :to="entry.to"
+              class="group grid gap-3 border-b border-line-300 py-5 transition-colors hover:bg-paper-100 md:grid-cols-12 md:items-center md:gap-4"
+            >
+              <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">
+                {{ String(index + 1).padStart(2, '0') }}
+              </span>
+              <div class="md:col-span-7">
+                <h2 class="text-xl font-semibold tracking-tight text-ink-900 group-hover:text-seal-600">
+                  {{ entry.title }}
+                </h2>
+                <p class="mt-1 text-sm leading-relaxed text-ink-600">{{ entry.desc }}</p>
+              </div>
+              <span class="hidden font-mono text-xs text-ink-500 md:col-span-3 md:block">{{ entry.meta }}</span>
+              <span class="hidden text-right font-mono text-sm text-ink-400 md:col-span-1 md:block" aria-hidden="true">
+                →
+              </span>
+            </RouterLink>
+          </li>
+        </ol>
+      </section>
+
+      <section class="mt-12 grid gap-8 lg:grid-cols-4">
+        <div class="lg:col-span-1">
+          <p class="mono-label">EXAMPLES / 回答示例</p>
+          <h2 class="mt-3 text-2xl font-semibold tracking-tight text-ink-900">回答長什麼樣</h2>
+          <p class="mt-3 text-sm leading-relaxed text-ink-500">每一則都附上可跳轉的原文出處。</p>
         </div>
 
-        <div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
+        <div class="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:col-span-3">
           <article
             v-for="(example, index) in ASK_EXAMPLES"
             :key="example.question"
@@ -219,25 +290,26 @@ const coverage = computed(() => {
 </template>
 
 <style scoped>
-@media (min-width: 1024px) {
-  .ask-hero-grid {
-    grid-template-columns: minmax(0, 1fr) 360px;
-  }
+.ask-cover :deep(#ask-input) {
+  min-height: 3.5rem;
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink-900);
+  border-radius: 0;
+  background-color: transparent;
+  font-size: 1.5rem;
+  line-height: 1.4;
 }
 
-.ask-hero :deep(#ask-input) {
-  min-height: 60px;
-  padding: 1rem 1.1rem;
-  border-color: var(--color-line-500);
-  background-color: var(--color-paper-50);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+.ask-cover :deep(#ask-input:focus) {
+  border-bottom-color: var(--color-seal-600);
 }
 
 @media (max-width: 640px) {
-  .ask-hero :deep(#ask-input) {
-    min-height: 56px;
-    font-size: 1rem;
+  .ask-cover :deep(#ask-input) {
+    min-height: 3rem;
+    padding: 0.5rem 0;
+    font-size: 1.125rem;
   }
 }
 </style>

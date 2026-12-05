@@ -9,14 +9,12 @@
  *
  * 路由從 `/` 移到 `/explore`；導覽標籤由「書架」改為「探索」。
  */
-import { CalendarDays, Quote, ScrollText, Users } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Button from '../components/base/Button.vue';
 import Chip from '../components/base/Chip.vue';
 import EmptyState from '../components/base/EmptyState.vue';
 import ErrorBanner from '../components/base/ErrorBanner.vue';
-import PaperCard from '../components/base/PaperCard.vue';
 import ReviewBadge from '../components/base/ReviewBadge.vue';
 import ScriptText from '../components/base/ScriptText.vue';
 import Skeleton from '../components/base/Skeleton.vue';
@@ -133,157 +131,157 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-6">
-    <header class="flex flex-col gap-3">
-      <p class="mono-label">EXPLORE / 探索</p>
-      <h1 class="page-title">探索</h1>
-      <span class="rule-seal" aria-hidden="true"></span>
-      <!-- 頁面導語：不加 measure 限寬，讓它在寬螢幕上保持一行（2026-12-04 使用者要求） -->
-      <p class="text-md text-ink-700">
-        以公版毛本原文為底：從上次讀到的地方接著讀，或沿人物、典故與年表逛進這部書。有問題也可以直接問。
-      </p>
+  <section class="flex flex-col gap-10">
+    <header class="grid gap-6 border-b border-line-300 pb-8 lg:grid-cols-4 lg:items-end">
+      <div class="lg:col-span-3">
+        <p class="mono-label">INDEX / 探索</p>
+        <h1 class="page-title">探索</h1>
+        <p class="mt-4 max-w-3xl text-md leading-relaxed text-ink-700">
+          以公版毛本原文為底：從上次讀到的地方接著讀，或沿人物、典故與年表逛進這部書。有問題也可以直接問。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+        <span class="font-mono text-xs tabular-nums text-ink-500">
+          {{ meta?.chapters ?? '—' }} 回 · {{ meta?.passages ?? '—' }} 段
+        </span>
+        <ReviewBadge :reviewed="false" />
+      </div>
     </header>
 
     <ErrorBanner v-if="error !== null" :message="error" @retry="reload" />
 
-    <div class="grid items-stretch gap-4 lg:grid-cols-3">
-      <PaperCard variant="framed" padding="md" class="flex flex-col lg:col-span-2">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="font-serif text-lg text-ink-900">繼續閱讀</h2>
-          <p v-if="readingLabel !== ''" class="text-xs text-ink-500">{{ readingLabel }}</p>
-        </div>
-
-        <Skeleton v-if="!readingLoaded" :lines="3" />
-        <template v-else>
-          <p class="mt-3 font-serif text-md text-ink-900">{{ readingHeading }}</p>
-          <div v-if="readingPassage !== null" class="mt-2 line-clamp-4">
-            <ScriptText class="font-reading text-md text-ink-700 measure-text" :text="readingPassage.text" />
-          </div>
-          <p v-else class="mt-2 text-sm text-ink-500">這一回的原文還沒載入，可先看目錄。</p>
-          <div class="mt-auto flex flex-wrap gap-2 pt-4">
-            <Button variant="primary" size="sm" @click="readChapter">繼續閱讀</Button>
-            <RouterLink
-              to="/text"
-              class="inline-flex items-center self-center text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
-            >
-              看目錄
-            </RouterLink>
-          </div>
-        </template>
-      </PaperCard>
-
-      <PaperCard variant="framed" padding="md" class="flex flex-col">
-        <h2 class="font-serif text-lg text-ink-900">今日一句</h2>
-        <div class="mt-3 flex items-start gap-2">
-          <Quote :size="16" class="mt-1 shrink-0 text-gold-500" aria-hidden="true" />
-          <div class="flex flex-col gap-2">
+    <div class="grid gap-10 xl:grid-cols-4">
+      <aside class="order-2 flex flex-col gap-8 xl:order-1 xl:col-span-1">
+        <section>
+          <p class="mono-label">QUOTE / 今日一句</p>
+          <blockquote class="mt-4 border-l-2 border-seal-600 pl-4">
             <template v-if="todayQuote !== null">
-              <p class="quote-block measure-text text-base text-ink-900">
+              <p class="quote-block font-reading text-xl leading-relaxed text-ink-900">
                 「<ScriptText :text="todayQuote.text" />」
               </p>
-              <p v-if="todayQuote.meaning !== null" class="text-sm text-ink-700">
+              <p v-if="todayQuote.meaning !== null" class="mt-3 text-sm leading-relaxed text-ink-600">
                 <ScriptText :text="todayQuote.meaning" />
               </p>
-              <p class="text-xs text-ink-500"><ScriptText :text="todayQuote.fromLabel" /></p>
+              <p class="mt-2 text-xs text-ink-500"><ScriptText :text="todayQuote.fromLabel" /></p>
             </template>
             <Skeleton v-else-if="!indexLoaded" :lines="2" />
             <p v-else class="text-sm text-ink-500">名句庫還沒有資料（跑 pnpm import:seeds）。</p>
-          </div>
-        </div>
-        <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-          <Chip v-if="todayQuote !== null" variant="action" @click="askQuote">問這一句</Chip>
-          <RouterLink
-            to="/allusions"
-            class="inline-flex items-center text-sm text-seal-600 hover:text-seal-700 max-lg:min-h-11"
-          >
-            看典故與名句
-          </RouterLink>
-        </div>
-      </PaperCard>
-    </div>
-
-    <div class="grid items-stretch gap-4 md:grid-cols-2">
-      <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <Users :size="18" class="text-seal-600" aria-hidden="true" />
-            <h2 class="font-serif text-lg text-ink-900">人物榜</h2>
-          </div>
-          <span class="font-mono text-sm tabular-nums text-ink-500">{{ persons.length }}</span>
-        </div>
-
-        <Skeleton v-if="!indexLoaded" :lines="4" />
-        <p v-else-if="topPersons.length === 0" class="text-sm text-ink-500">
-          人物索引還沒有資料（跑 pnpm import:seeds）。
-        </p>
-        <ul v-else class="flex flex-col gap-3">
-          <li v-for="person in topPersons" :key="person.id" class="flex flex-col gap-1">
-            <RouterLink
-              :to="`/persons/${person.id}`"
-              class="inline-flex flex-wrap items-baseline gap-x-2 text-base text-ink-900 hover:text-seal-600 max-lg:min-h-11"
-            >
-              <ScriptText :text="person.name" />
-              <span v-if="person.zi" class="text-xs text-ink-500">字<ScriptText :text="person.zi" /></span>
+          </blockquote>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <Chip v-if="todayQuote !== null" variant="action" @click="askQuote">問這一句</Chip>
+            <RouterLink to="/allusions" class="text-sm text-seal-600 hover:text-seal-700">
+              看典故與名句 →
             </RouterLink>
-            <p class="line-clamp-2 text-sm text-ink-700"><ScriptText :text="person.summary" /></p>
-          </li>
-        </ul>
-
-        <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
-          <RouterLink to="/persons" class="text-sm text-seal-600 hover:text-seal-700">看全部人物</RouterLink>
-          <ReviewBadge :reviewed="false" />
-        </div>
-      </PaperCard>
-
-      <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <ScrollText :size="18" class="text-seal-600" aria-hidden="true" />
-            <h2 class="font-serif text-lg text-ink-900">典故卡</h2>
           </div>
-          <span class="font-mono text-sm tabular-nums text-ink-500">{{ allusions.length }}</span>
-        </div>
+        </section>
 
-        <Skeleton v-if="!indexLoaded" :lines="4" />
-        <p v-else-if="topAllusions.length === 0" class="text-sm text-ink-500">
-          典故索引還沒有資料（跑 pnpm import:seeds）。
-        </p>
-        <ul v-else class="flex flex-col gap-3">
-          <li v-for="item in topAllusions" :key="item.id" class="flex flex-col gap-1">
-            <RouterLink
-              :to="`/allusions/${item.id}`"
-              class="inline-flex items-center text-base text-ink-900 hover:text-seal-600 max-lg:min-h-11"
-            >
-              <ScriptText :text="item.name" />
-            </RouterLink>
-            <p class="line-clamp-2 text-sm text-ink-700"><ScriptText :text="item.meaning" /></p>
-          </li>
-        </ul>
-
-        <div class="mt-auto flex flex-wrap items-center gap-3 pt-2">
-          <RouterLink to="/allusions" class="text-sm text-seal-600 hover:text-seal-700">
-            看全部典故
+        <section class="border-t border-line-300 pt-5">
+          <p class="mono-label">START / 從這裡開始</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+            第一次來，可以先看回目，或從人物與典故跳著讀。
+          </p>
+          <RouterLink to="/text" class="mt-3 inline-flex text-sm font-medium text-seal-600 hover:text-seal-700">
+            看 120 回目錄 →
           </RouterLink>
-          <ReviewBadge :reviewed="false" />
-        </div>
-      </PaperCard>
-    </div>
+        </section>
+      </aside>
 
-    <PaperCard variant="framed" padding="md" class="flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <CalendarDays :size="18" class="text-seal-600" aria-hidden="true" />
-          <h2 class="font-serif text-lg text-ink-900">大事年表</h2>
-        </div>
-        <span class="font-mono text-sm tabular-nums text-ink-500">{{ timeline.length }}</span>
+      <div class="order-1 border-t border-ink-900 xl:order-2 xl:col-span-3">
+        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+          <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">01</span>
+          <div class="md:col-span-7">
+            <h2 class="text-xl font-semibold tracking-tight text-ink-900">繼續閱讀</h2>
+            <Skeleton v-if="!readingLoaded" :lines="3" />
+            <template v-else>
+              <p class="mt-2 font-reading text-lg text-ink-900">{{ readingHeading }}</p>
+              <div v-if="readingPassage !== null" class="mt-2 line-clamp-3">
+                <ScriptText
+                  class="font-reading text-base leading-relaxed text-ink-600"
+                  :text="readingPassage.text"
+                />
+              </div>
+              <p v-else class="mt-2 text-sm text-ink-500">這一回的原文還沒載入，可先看目錄。</p>
+            </template>
+          </div>
+          <div class="flex flex-col items-start gap-3 md:col-span-4 md:items-end">
+            <p v-if="readingLabel !== ''" class="font-mono text-xs text-ink-500">{{ readingLabel }}</p>
+            <Button variant="primary" size="sm" @click="readChapter">繼續閱讀</Button>
+            <RouterLink to="/text" class="text-sm text-seal-600 hover:text-seal-700">看目錄 →</RouterLink>
+          </div>
+        </article>
+
+        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+          <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">02</span>
+          <div class="md:col-span-7">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="text-xl font-semibold tracking-tight text-ink-900">人物</h2>
+              <span class="font-mono text-sm tabular-nums text-ink-500">{{ persons.length }}</span>
+            </div>
+            <p class="mt-1 text-sm leading-relaxed text-ink-500">從出場回目與關係入手，先認識最常被問到的人。</p>
+            <Skeleton v-if="!indexLoaded" :lines="2" />
+            <ul v-else-if="topPersons.length > 0" class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              <li v-for="person in topPersons" :key="person.id">
+                <RouterLink
+                  :to="`/persons/${person.id}`"
+                  class="inline-flex items-baseline gap-1 text-base text-ink-900 hover:text-seal-600 max-lg:min-h-11"
+                >
+                  <ScriptText :text="person.name" />
+                  <span v-if="person.zi" class="text-xs text-ink-500">字<ScriptText :text="person.zi" /></span>
+                </RouterLink>
+              </li>
+            </ul>
+            <p v-else class="mt-3 text-sm text-ink-500">人物索引還沒有資料（跑 pnpm import:seeds）。</p>
+          </div>
+          <div class="flex flex-col items-start gap-2 md:col-span-4 md:items-end">
+            <RouterLink to="/persons" class="text-sm text-seal-600 hover:text-seal-700">看全部人物 →</RouterLink>
+            <ReviewBadge :reviewed="false" />
+          </div>
+        </article>
+
+        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+          <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">03</span>
+          <div class="md:col-span-7">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="text-xl font-semibold tracking-tight text-ink-900">典故</h2>
+              <span class="font-mono text-sm tabular-nums text-ink-500">{{ allusions.length }}</span>
+            </div>
+            <p class="mt-1 text-sm leading-relaxed text-ink-500">從一句成語回到原文，看它在書裡第一次出現的樣子。</p>
+            <Skeleton v-if="!indexLoaded" :lines="2" />
+            <ul v-else-if="topAllusions.length > 0" class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              <li v-for="item in topAllusions" :key="item.id">
+                <RouterLink
+                  :to="`/allusions/${item.id}`"
+                  class="inline-flex items-center text-base text-ink-900 hover:text-seal-600 max-lg:min-h-11"
+                >
+                  <ScriptText :text="item.name" />
+                </RouterLink>
+              </li>
+            </ul>
+            <p v-else class="mt-3 text-sm text-ink-500">典故索引還沒有資料（跑 pnpm import:seeds）。</p>
+          </div>
+          <div class="flex flex-col items-start gap-2 md:col-span-4 md:items-end">
+            <RouterLink to="/allusions" class="text-sm text-seal-600 hover:text-seal-700">看全部典故 →</RouterLink>
+            <ReviewBadge :reviewed="false" />
+          </div>
+        </article>
+
+        <article class="grid gap-4 border-b border-line-300 py-6 md:grid-cols-12">
+          <span class="font-mono text-xs tabular-nums text-ink-500 md:col-span-1">04</span>
+          <div class="md:col-span-11">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="text-xl font-semibold tracking-tight text-ink-900">大事年表</h2>
+              <span class="font-mono text-sm tabular-nums text-ink-500">{{ timeline.length }}</span>
+            </div>
+            <p class="mt-1 text-sm leading-relaxed text-ink-500">把人物與事件放回時間軸，看哪一年發生了什麼。</p>
+            <Skeleton v-if="!indexLoaded" :lines="3" />
+            <p v-else-if="timeline.length === 0" class="mt-3 text-sm text-ink-500">
+              年表還沒有資料（跑 pnpm import:seeds）。
+            </p>
+            <TimelineList v-else class="mt-4" :items="timeline" :limit="6" />
+          </div>
+        </article>
       </div>
-
-      <Skeleton v-if="!indexLoaded" :lines="5" />
-      <p v-else-if="timeline.length === 0" class="text-sm text-ink-500">
-        年表還沒有資料（跑 pnpm import:seeds）。
-      </p>
-      <TimelineList v-else :items="timeline" :limit="8" />
-    </PaperCard>
+    </div>
 
     <EmptyState
       v-if="!loading && meta === null && error === null"
