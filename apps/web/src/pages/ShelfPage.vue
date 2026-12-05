@@ -154,7 +154,7 @@ onMounted(async () => {
       <aside class="order-2 flex flex-col gap-8 xl:order-1 xl:col-span-1">
         <section>
           <p class="mono-label">QUOTE / 今日一句</p>
-          <blockquote class="mt-4 border-l-2 border-seal-600 pl-4">
+          <blockquote class="mt-4">
             <template v-if="todayQuote !== null">
               <p class="quote-block font-reading text-xl leading-relaxed text-ink-900">
                 「<ScriptText :text="todayQuote.text" />」
