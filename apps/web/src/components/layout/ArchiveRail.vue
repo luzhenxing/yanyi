@@ -26,7 +26,7 @@ function isActive(item: NavItem): boolean {
   >
     <Wordmark />
 
-    <div class="mt-10 flex items-baseline justify-between border-b border-ink-900 pb-3">
+    <div class="mt-10 flex items-baseline justify-between border-b border-ink-900 px-3 pb-3">
       <p class="mono-label">INDEX / 索引</p>
       <p class="font-mono text-xs tabular-nums text-ink-500">2026.12</p>
     </div>
@@ -36,7 +36,7 @@ function isActive(item: NavItem): boolean {
         v-for="(item, index) in NAV_ITEMS"
         :key="item.to"
         :to="item.to"
-        class="rail-link flex items-baseline gap-3 border-b border-line-300 py-4 transition-colors dur-fast hover:text-seal-600"
+        class="rail-link flex items-baseline gap-3 border-b border-line-300 px-3 py-4 transition-colors dur-fast hover:text-seal-600"
         :class="isActive(item) ? 'rail-link--active text-seal-600' : 'text-ink-700'"
         :aria-current="isActive(item) ? 'page' : undefined"
       >
